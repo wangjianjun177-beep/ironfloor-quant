@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy &amp; Terms — IronFloor Quant</title>
+  <style>
+    :root { --bg:#0b0f17; --card:#111827; --border:#243247; --text:#f1f5f9; --muted:#94a3b8; --accent:#14b8a6; }
+    @media (prefers-color-scheme: light) {
+      :root[data-theme="system"] { --bg:#f8fafc; --card:#ffffff; --border:#dce3ec; --text:#0f172a; --muted:#475569; --accent:#0d9488; }
+    }
+    :root[data-theme="light"] { --bg:#f8fafc; --card:#ffffff; --border:#dce3ec; --text:#0f172a; --muted:#475569; --accent:#0d9488; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:820px; margin:0 auto; padding:32px 20px 64px; }
+    a { color:var(--accent); text-decoration:none; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin:16px 0; }
+    h1 { font-size:24px; }
+    h2 { font-size:16px; color:var(--accent); margin:0 0 8px; }
+    .muted { color:var(--muted); font-size:14px; }
+  </style>
+  <script>
+    const saved = localStorage.getItem("ifq_theme") || "system";
+    document.documentElement.setAttribute("data-theme", saved);
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="./index.html">← Back to IronFloor Quant Dashboard</a></p>
+    <h1>Privacy Policy &amp; Terms of Use</h1>
+    <p class="muted">Last updated: December 19, 2026</p>
+
+    <div class="card">
+      <h2>1. Zero API Keys &amp; Client-Side Calculators</h2>
+      <p>IronFloor Quant never requests exchange API keys, wallet connections, seed phrases, or brokerage credentials. All position sizing and spot rebalancing calculations run 100% locally inside your browser; your input balances are never transmitted to any server.</p>
+    </div>
+
+    <div class="card">
+      <h2>2. Email Alert Subscriptions</h2>
+      <p>If you voluntarily subscribe to free threshold email alerts, we collect only your email address solely to deliver objective BTC model trigger alerts and weekly digests. We never sell, rent, or share subscriber emails with third parties. You may unsubscribe at any time with one click.</p>
+    </div>
+
+    <div class="card">
+      <h2>3. Affiliate Disclosure</h2>
+      <p>Some links in our Tools &amp; Resources section (such as charting software, hardware wallets, or tax reporting tools) may be affiliate links. If you purchase through them, IronFloor Quant may earn a commission at no additional cost to you.</p>
+    </div>
+
+    <div class="card">
+      <h2>4. Terms &amp; Risk Disclaimer</h2>
+      <p>This platform is an independent market data visualization and rule-based statistical research tool. It is provided "as is" without warranties of any kind. Nothing presented here is investment advice or a solicitation to buy or sell any financial instrument. Users are solely responsible for their own decisions and compliance with local regulations.</p>
+    </div>
+  </div>
+</body>
+</html>

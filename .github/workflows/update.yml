@@ -1,0 +1,49 @@
+name: IronFloor Quant — Auto Update & Alert
+
+on:
+  schedule:
+    # Daily close full update (UTC 00:05) + 4-hour intraday scan
+    - cron: '5 0,4,8,12,16,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Pillow for X card rendering
+        run: pip install -r requirements.txt
+
+      - name: Fetch live public market data & run systematic model
+        run: python scripts/fetch_and_calc.py
+
+      - name: Render 1200x675 daily X viral data card & tweet copy
+        env:
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL || 'https://ironfloor-quant.pages.dev' }}
+        run: python scripts/render_x_card.py
+
+      - name: Check threshold triggers & send Email Alert (Resend)
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_FROM_EMAIL: ${{ secrets.ALERT_FROM_EMAIL }}
+          ALERT_TO_EMAILS: ${{ secrets.ALERT_TO_EMAILS }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL || 'https://ironfloor-quant.pages.dev' }}
+        run: python scripts/send_email_alert.py
+
+      - name: Commit updated data & daily X card
+        run: |
+          git config user.name "IronFloor Quant Bot"
+          git config user.email "bot@ironfloorquant.local"
+          git add docs/data/latest.json docs/cards/daily_card.png docs/cards/daily_tweet.txt docs/rss.xml data/history_log.json data/alert_state.json
+          git diff --staged --quiet || git commit -m "chore: auto-update BTC systematic playbook $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push

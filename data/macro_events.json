@@ -1,0 +1,72 @@
+[
+  {
+    "id": "fomc-2026-12",
+    "t": "2026-12-17T19:00:00Z",
+    "title": "FOMC Rate Decision & Powell Presser",
+    "imp": 3,
+    "category": "Macro"
+  },
+  {
+    "id": "boj-2026-12",
+    "t": "2026-12-18T03:00:00Z",
+    "title": "Bank of Japan Policy Rate Decision",
+    "imp": 3,
+    "category": "Macro"
+  },
+  {
+    "id": "pce-2026-12",
+    "t": "2026-12-23T13:30:00Z",
+    "title": "US Core PCE Inflation Print",
+    "imp": 2,
+    "category": "Macro"
+  },
+  {
+    "id": "opt-2026-12",
+    "t": "2026-12-25T08:00:00Z",
+    "title": "Quarterly BTC Options Expiry (Deribit/OKX)",
+    "imp": 3,
+    "category": "Crypto"
+  },
+  {
+    "id": "nfp-2027-01",
+    "t": "2027-01-08T13:30:00Z",
+    "title": "US Non-Farm Payrolls (NFP)",
+    "imp": 3,
+    "category": "Macro"
+  },
+  {
+    "id": "cpi-2027-01",
+    "t": "2027-01-13T13:30:00Z",
+    "title": "US CPI Inflation Report",
+    "imp": 3,
+    "category": "Macro"
+  },
+  {
+    "id": "boj-2027-01",
+    "t": "2027-01-22T03:00:00Z",
+    "title": "Bank of Japan Policy Decision",
+    "imp": 3,
+    "category": "Macro"
+  },
+  {
+    "id": "fomc-2027-01",
+    "t": "2027-01-27T19:00:00Z",
+    "title": "FOMC Rate Decision & Press Conference",
+    "imp": 3,
+    "category": "Macro"
+  },
+  {
+    "id": "nfp-2027-02",
+    "t": "2027-02-05T13:30:00Z",
+    "title": "US Non-Farm Payrolls (NFP)",
+    "imp": 3,
+    "category": "Macro"
+  },
+  {
+    "id": "cpi-2027-02",
+    "t": "2027-02-10T13:30:00Z",
+    "title": "US CPI Inflation Report",
+    "imp": 3,
+    "category": "Macro"
+  }
+]

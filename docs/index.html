@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IronFloor Quant — Systematic BTC Spot &amp; Perp Playbook</title>
+  <meta name="description" content="Rule-based BTC Spot & Perp playbooks, 14-year bottom anchors, exact trigger levels, and net-of-fee strategy ledgers. Zero hype. Transparent math." />
+  <link rel="alternate" type="application/rss+xml" title="IronFloor Quant Daily BTC Playbook" href="./rss.xml" />
+  <script>
+    (function () {
+      const saved = localStorage.getItem("ifq_theme") || "system";
+      document.documentElement.setAttribute("data-theme", saved);
+    })();
+  </script>
+  <script src="./i18n.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elev: #111827;
+      --bg-sub: #162033;
+      --bg-hover: #1d2a42;
+      --border: #243247;
+      --border-strong: #334866;
+      --text: #f1f5f9;
+      --text-dim: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.13);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang TC", "Apple SD Gothic Neo", "Hiragino Sans", "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root[data-theme="system"] {
+        --bg: #f3f6fa;
+        --bg-elev: #ffffff;
+        --bg-sub: #f8fafc;
+        --bg-hover: #eef2f7;
+        --border: #d8e1ec;
+        --border-strong: #b8c7da;
+        --text: #0f172a;
+        --text-dim: #334155;
+        --muted: #64748b;
+        --accent: #0d9488;
+        --accent-soft: rgba(13, 148, 136, 0.11);
+        --blue: #0284c7;
+        --blue-soft: rgba(2, 132, 199, 0.10);
+        --green: #16a34a;
+        --green-soft: rgba(22, 163, 74, 0.11);
+        --red: #dc2626;
+        --red-soft: rgba(220, 38, 38, 0.10);
+        --amber: #d97706;
+        --amber-soft: rgba(217, 119, 6, 0.12);
+        --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      }
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f3f6fa;
+      --bg-elev: #ffffff;
+      --bg-sub: #f8fafc;
+      --bg-hover: #eef2f7;
+      --border: #d8e1ec;
+      --border-strong: #b8c7da;
+      --text: #0f172a;
+      --text-dim: #334155;
+      --muted: #64748b;
+      --accent: #0d9488;
+      --accent-soft: rgba(13, 148, 136, 0.11);
+      --blue: #0284c7;
+      --blue-soft: rgba(2, 132, 199, 0.10);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.11);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.10);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Sticky Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.2px; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 12px; font-size: 12.5px; font-weight: 600; flex-wrap: wrap; }
+    .nav-links a { color: var(--text-dim); }
+    .nav-links a:hover { color: var(--accent); text-decoration: none; }
+
+    /* Language Selector + 3-State Theme Switcher */
+    .lang-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 8px;
+    }
+    .lang-wrap select {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-wrap select option {
+      background: var(--bg-elev);
+      color: var(--text);
+    }
+
+    .theme-seg {
+      display: inline-flex;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .theme-seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .theme-seg button.active {
+      background: var(--accent);
+      color: #0b0f17;
+    }
+
+    .container { max-width: 1260px; margin: 0 auto; padding: 18px 18px 56px; }
+
+    /* Hero Ticker & Risk Strip */
+    .hero-strip {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.25fr 1.4fr 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) { .hero-strip { grid-template-columns: 1fr; } }
+    .price-big { font-size: 36px; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px; }
+    .meta-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      border: 1px solid transparent;
+    }
+    .pill.bull, .pill.value { background: var(--green-soft); color: var(--green); border-color: rgba(34,197,94,0.3); }
+    .pill.teal { background: var(--accent-soft); color: var(--accent); border-color: rgba(20,184,166,0.3); }
+    .pill.blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(56,189,248,0.3); }
+    .pill.warn { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    .pill.bear, .pill.circuit { background: var(--red-soft); color: var(--red); border-color: rgba(239,68,68,0.35); }
+
+    .risk-box { border-radius: 10px; padding: 12px 14px; border: 1.5px solid var(--border); background: var(--bg-sub); }
+    .risk-box.normal { border-color: var(--green); background: var(--green-soft); }
+    .risk-box.caution { border-color: var(--amber); background: var(--amber-soft); }
+    .risk-box.circuit { border-color: var(--red); background: var(--red-soft); }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .grid-2 > .card { margin-bottom: 0; }
+    .card-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 15px; font-weight: 800; letter-spacing: 0.2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text-dim); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-hover); }
+
+    /* Setup Cards */
+    .setup-card {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .setup-card.long { border-left-color: var(--green); }
+    .setup-card.short { border-left-color: var(--red); }
+    .setup-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .setup-nums {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+    }
+    @media (max-width: 600px) { .setup-nums { grid-template-columns: repeat(2, 1fr); } }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #0b0f17; }
+    .btn.primary:hover { filter: brightness(1.08); color: #0b0f17; }
+
+    /* Satellite Mini Boxes */
+    .sat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    @media (max-width: 720px) { .sat-grid { grid-template-columns: 1fr; } }
+    .sat-box { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; }
+
+    /* Price Ladder Bar */
+    .ladder-row {
+      display: grid;
+      grid-template-columns: 185px 1fr 105px 72px;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12.5px;
+    }
+    @media (max-width: 640px) { .ladder-row { grid-template-columns: 1fr 90px 65px; } .ladder-bar-wrap { display: none; } }
+    .ladder-bar-wrap { height: 8px; background: var(--bg-sub); border-radius: 4px; position: relative; overflow: hidden; }
+    .ladder-bar { height: 100%; border-radius: 4px; }
+
+    /* Friction Alert Banner */
+    .friction-box {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Calculator Inputs */
+    .calc-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .calc-tab {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .calc-tab.active { background: var(--accent); color: #0b0f17; border-color: var(--accent); }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 680px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-sub);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .calc-out {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 680px) { .calc-out { grid-template-columns: 1fr 1fr; } }
+
+    /* Email Subscribe CTA */
+    .cta-box {
+      background: linear-gradient(135deg, var(--bg-elev), var(--bg-sub));
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) { .cta-box { grid-template-columns: 1fr; } }
+    .email-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .email-form input {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
+    .text-accent { color: var(--accent); }
+    .text-blue { color: var(--blue); }
+    .text-muted { color: var(--muted); }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: #0b0f17;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="17" width="18" height="3" rx="1" fill="currentColor" style="color:var(--accent)"/>
+            <polyline points="4,13 9,9 13,11.5 19,5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">IRONFLOOR QUANT</div>
+          <div class="brand-sub" data-i18n="brandSub">SYSTEMATIC BTC SPOT &amp; PERP PLAYBOOK · ZERO HYPE</div>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#playbooks" data-i18n="navPlaybooks">Playbooks</a>
+          <a href="#levels" data-i18n="navLevels">Exact Levels</a>
+          <a href="#leaderboard" data-i18n="navLeaderboard">Net-of-Fee PK</a>
+          <a href="#calculator" data-i18n="navCalc">Calculator</a>
+          <a href="#alerts" data-i18n="navAlerts">Free Alerts</a>
+          <a href="./methodology.html" data-i18n="navMath">Math</a>
+        </nav>
+
+        <div class="lang-wrap" title="Switch Language">
+          <span aria-hidden="true" style="font-size:13px;">🌐</span>
+          <select id="lang-select" aria-label="Language Selector"></select>
+        </div>
+
+        <a class="btn" href="https://x.com/IronFloorQuant" target="_blank" rel="noopener noreferrer" style="padding:5px 10px;font-size:12px;">𝕏 @IronFloorQuant</a>
+
+        <div class="theme-seg" role="group" aria-label="Theme Switcher">
+          <button type="button" data-set-theme="dark" data-i18n="themeDark">Dark</button>
+          <button type="button" data-set-theme="light" data-i18n="themeLight">Light</button>
+          <button type="button" data-set-theme="system" data-i18n="themeSystem">System</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO STRIP -->
+    <section class="hero-strip" id="hero">
+      <div>
+        <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;">
+          <span class="price-big mono" id="hero-price">$—</span>
+          <span class="mono" id="hero-chg" style="font-size:16px;font-weight:700;">—</span>
+        </div>
+        <div class="meta-row mono">
+          <span id="hero-source">Loading live feed…</span>
+          <span>·</span>
+          <span id="hero-updated">—</span>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="pill teal" id="hero-stage-pill">—</span>
+          <span class="pill blue mono" id="hero-pl-pill">Power-Law: —</span>
+          <span class="pill warn mono" id="hero-fng-pill">F&amp;G: —</span>
+        </div>
+        <div id="hero-stage-desc" style="font-size:13px;color:var(--text-dim);">—</div>
+      </div>
+
+      <div class="risk-box" id="hero-risk-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span class="mono" style="font-size:11px;font-weight:700;letter-spacing:0.3px;" data-i18n="riskGateTitle">INDEPENDENT RISK GATE</span>
+          <span class="mono" id="hero-rg-level" style="font-size:12px;font-weight:800;">—</span>
+        </div>
+        <div class="mono" style="font-size:21px;font-weight:800;margin:4px 0 2px;">
+          <span data-i18n="maxSafeLev">MAX SAFE LEV</span>: <span id="hero-max-lev">—</span>
+        </div>
+        <div id="hero-rg-note" style="font-size:11.5px;color:var(--text-dim);" data-i18n="riskGateNote">Applies to Perp sleeves only · Spot core undisturbed</div>
+      </div>
+    </section>
+
+    <!-- ZONE 1: TODAY'S EXPLICIT SPOT & PERP PLAYBOOKS -->
+    <section class="grid-2" id="playbooks">
+      <!-- SPOT PLAYBOOK -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><span class="section-tag" data-i18n="tagSpot">SPOT · HANDS-OFF</span> <span data-i18n="spotTitle">Today's Model Spot Playbook</span></div>
+          <span class="pill teal mono" id="spot-vol-badge">—</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-lbl" data-i18n="kpiSpotTarget">Target Spot Allocation</div>
+            <div class="kpi-val mono text-accent" id="spot-target">—%</div>
+            <div class="kpi-sub mono" id="spot-breakdown">Ens4 —/4 · PL Floor —%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl" data-i18n="kpiIronFloor">Macro Iron Floor (3Y HVN)</div>
+            <div class="kpi-val mono text-green" id="spot-iron-floor">$—</div>
+            <div class="kpi-sub mono" id="spot-anchor-band">4-Anchor: $—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl" data-i18n="kpiNextFlip">Next-Day MA Flip</div>
+            <div class="kpi-val mono text-amber" id="spot-next-flip">$—</div>
+            <div class="kpi-sub mono" id="spot-next-flip-sub">—</div>
+          </div>
+        </div>
+
+        <div style="font-size:12.5px;color:var(--text-dim);margin-bottom:10px;" id="spot-vol-desc">—</div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.3px;" data-i18n="ladderHeading">
+          Left-Side 4-Tier Spot Bid Ladder (Paper-Trade Reference)
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thTier">Ladder Tier</th>
+                <th data-i18n="thExactPx">Exact Price</th>
+                <th data-i18n="thWeight">Weight</th>
+                <th data-i18n="thRationale">Structural Rationale</th>
+              </tr>
+            </thead>
+            <tbody id="spot-ladder-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <span><span data-i18n="rightReversalLbl">Right-Side Reversal Trigger</span>: <strong class="mono text-blue" id="spot-right-buy">$—</strong></span>
+          <span class="text-muted" data-i18n="modelNfaShort">Model rule output · Not financial advice</span>
+        </div>
+      </div>
+
+      <!-- PERP & ASYMMETRIC PLAYBOOK -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><span class="section-tag" data-i18n="tagPerp">PERP · ACTIVE + SWING</span> <span data-i18n="perpTitle">Today's Model Perp Playbook</span></div>
+          <span class="pill blue mono" id="perp-4h-regime">4H: —</span>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.3px;" data-i18n="active4hHeading">
+          Active 4H Structural Setups (Ranked by Net R:R after 0.4% Fees + Slippage)
+        </div>
+        <div id="perp-setups-wrap"></div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:0.3px;" data-i18n="satHeading">
+          Hands-Off Asymmetric Satellite Sleeve (5–10% Independent Capital)
+        </div>
+        <div class="sat-grid" id="sat-grid"></div>
+      </div>
+    </section>
+
+    <!-- ZONE 2: EXACT TRIGGER LEVELS MAP + NEXT-DAY FLIPS + 30D PATH + POLYMARKET -->
+    <section class="grid-2" id="levels">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><span class="section-tag" data-i18n="tagDailyLevels">DAILY LEVELS</span> <span data-i18n="levelsTitle">Exact Price Trigger Ladder</span></div>
+          <span class="mono text-muted" style="font-size:11.5px;" data-i18n="distVsSpot">Distance vs. Live Spot</span>
+        </div>
+        <div id="levels-ladder"></div>
+
+        <div style="margin-top:16px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;" data-i18n="projPathHeading">
+          30-Day Consolidation Breakout Path (How Trigger Lowers If Price Ranges)
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thHorizon">Horizon</th>
+                <th data-i18n="thProjMa200">Projected MA200</th>
+                <th data-i18n="thRoll50Hi">Rolling 50D High</th>
+                <th data-i18n="thBullTrigger">Bull Breakout Trigger</th>
+              </tr>
+            </thead>
+            <tbody id="proj-path-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><span class="section-tag">ENS4 ±1σ₃₀</span> <span data-i18n="ens4Title">Volatility-Buffered Trend &amp; Crowd Odds</span></div>
+          <span class="mono text-muted" id="sigma30-lbl" style="font-size:11.5px;">σ₃₀ = —%</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thLine">Line</th>
+                <th data-i18n="thCurMa">Current MA</th>
+                <th data-i18n="thStatus">Status</th>
+                <th data-i18n="thNextFlip">Next-Day Flip</th>
+                <th data-i18n="thDist">Distance</th>
+              </tr>
+            </thead>
+            <tbody id="ens4-table-body"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:16px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;" data-i18n="pmHeading">
+          Polymarket Real-Money BTC Crowd Odds (Reference Only)
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thMarket">Active Market</th>
+                <th data-i18n="thYesOdds">YES Odds</th>
+                <th data-i18n="thVol">Volume</th>
+              </tr>
+            </thead>
+            <tbody id="pm-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONE 3: HANDS-OFF vs ACTIVE NET-OF-FEE LEADERBOARD + EQUITY CURVE -->
+    <section class="card" id="leaderboard">
+      <div class="card-hd">
+        <div class="card-title"><span class="section-tag" data-i18n="tagPk">NET-OF-FEE PK</span> <span data-i18n="lbTitle">Hands-Off vs. Active Strategy Leaderboard (Strict OOS)</span></div>
+        <span class="mono text-muted" id="lb-window" style="font-size:11.5px;">2017–Present · Zero Lookahead</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">
+            <span data-i18n="eqCaptionPre">2017–Present Log-Scale Equity Curve:</span>
+            <span class="text-accent" data-i18n="eqCaptionSpot">Hands-Off Rule Spot</span>
+            <span data-i18n="eqCaptionVs">vs.</span>
+            <span class="text-muted" data-i18n="eqCaptionBh">Buy &amp; Hold</span>
+          </div>
+          <div id="equity-svg-wrap" style="background:var(--bg-sub);border:1px solid var(--border);border-radius:10px;padding:10px;"></div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thStrat">Strategy (Track)</th>
+                <th data-i18n="thEndMult">End Mult</th>
+                <th data-i18n="thCagr">CAGR</th>
+                <th data-i18n="thMaxDd">Max DD</th>
+                <th data-i18n="thLiqWr">Liqs / WR</th>
+              </tr>
+            </thead>
+            <tbody id="lb-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="friction-box" id="h4-friction-box"></div>
+    </section>
+
+    <!-- INTERACTIVE CALCULATORS -->
+    <section class="card" id="calculator">
+      <div class="card-hd">
+        <div class="card-title"><span class="section-tag" data-i18n="tagCalc">100% LOCAL · ZERO API KEY</span> <span data-i18n="calcTitle">Position Sizer &amp; Anti-Liquidation Calculator</span></div>
+        <span class="text-muted" style="font-size:12px;" data-i18n="calcHint">Click any 4H Setup above to auto-fill Entry / Stop / Target</span>
+      </div>
+
+      <div class="calc-tabs">
+        <button class="calc-tab active" data-calc-tab="perp" data-i18n="tabPerpCalc">Perp Anti-Liquidation Sizer</button>
+        <button class="calc-tab" data-calc-tab="spot" data-i18n="tabSpotCalc">Spot Target Rebalancer</button>
+      </div>
+
+      <div id="calc-perp-pane">
+        <div class="form-grid">
+          <div class="field"><label data-i18n="lblAccEq">Account Equity (USD)</label><input type="number" id="cp-eq" value="10000" min="100" step="100" /></div>
+          <div class="field"><label data-i18n="lblRiskPct">Risk Per Trade (%)</label><input type="number" id="cp-risk" value="1.5" min="0.2" max="10" step="0.1" /></div>
+          <div class="field"><label data-i18n="lblSide">Side</label><select id="cp-side"><option value="long">LONG</option><option value="short">SHORT</option></select></div>
+          <div class="field"><label data-i18n="lblEntry">Entry Price ($)</label><input type="number" id="cp-entry" value="46177" step="10" /></div>
+          <div class="field"><label data-i18n="lblStop">Hard Stop-Loss ($)</label><input type="number" id="cp-stop" value="44911" step="10" /></div>
+          <div class="field"><label data-i18n="lblTp">Target Price ($)</label><input type="number" id="cp-tp" value="48777" step="10" /></div>
+        </div>
+        <div class="calc-out mono" id="cp-out"></div>
+      </div>
+
+      <div id="calc-spot-pane" style="display:none;">
+        <div class="form-grid">
+          <div class="field"><label data-i18n="lblCurBtc">Current BTC Held</label><input type="number" id="cs-btc" value="0.5" min="0" step="0.01" /></div>
+          <div class="field"><label data-i18n="lblCash">Idle Stablecoins / Cash ($)</label><input type="number" id="cs-cash" value="25000" min="0" step="500" /></div>
+          <div class="field"><label data-i18n="lblTgtSpot">Model Target Spot (%)</label><input type="number" id="cs-tgt" value="25" min="0" max="100" step="5" /></div>
+        </div>
+        <div class="calc-out mono" id="cs-out"></div>
+      </div>
+    </section>
+
+    <!-- ZONE 4: RISK GATE DIAGNOSTICS + POWER-LAW + PUBLIC LEDGER -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><span class="section-tag" data-i18n="tagRiskGate">RISK GATE</span> <span data-i18n="rgTitle">5-Factor Telemetry &amp; Macro Lock Calendar</span></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thFactor">Factor</th>
+                <th data-i18n="thReading">Live Reading</th>
+                <th data-i18n="thTrigRule">Trigger Rule</th>
+                <th data-i18n="thStatus">Status</th>
+              </tr>
+            </thead>
+            <tbody id="rg-factors-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;" data-i18n="eventsHeading">
+          Upcoming High-Impact Macro &amp; Expiry Locks (★★★ = 24h Half Leverage)
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thEvent">Event</th>
+                <th data-i18n="thUtc">UTC Time</th>
+                <th data-i18n="thImpact">Impact</th>
+              </tr>
+            </thead>
+            <tbody id="events-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><span class="section-tag" data-i18n="tagValLedger">VALUATION &amp; LEDGER</span> <span data-i18n="valLedgerTitle">OOS Power-Law Q1–Q5 &amp; Live Log</span></div>
+          <span class="mono text-muted" id="pl-ic-lbl" style="font-size:11.5px;">OOS Rank IC: —</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thQuintile">Quintile</th>
+                <th data-i18n="thSamples">Samples</th>
+                <th data-i18n="thWinRate">1Y Win Rate</th>
+                <th data-i18n="thMedRet">Median 1Y Return</th>
+              </tr>
+            </thead>
+            <tbody id="pl-q-body"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:14px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;" data-i18n="ledgerHeading">
+          Public Verification Ledger (Auto-Logged Daily UTC · +7D/+30D Backfilled)
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thUtcDate">UTC Date</th>
+                <th>BTC</th>
+                <th>Spot %</th>
+                <th data-i18n="thTop4h">Top 4H Setup</th>
+                <th>+7D</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FREE EMAIL ALERTS & DAILY X CARD -->
+    <section class="cta-box" id="alerts">
+      <div>
+        <div class="pill teal" style="margin-bottom:8px;" data-i18n="ctaBadge">ZERO SPAM · FREE THRESHOLD EMAIL ALERTS</div>
+        <h2 style="margin:0 0 6px;font-size:20px;" data-i18n="ctaHeading">Get Alerted Only When Objective Rules Flip</h2>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--text-dim);" data-i18n="ctaDesc">
+          No hype newsletters. Automated email alerts fire strictly on: (1) Ens4 ±1σ₃₀ regime flips, (2) Risk Gate leverage escalations, (3) OOS Power-Law Q1/Q5 crossings, plus 1 concise Sunday Weekly Digest.
+        </p>
+        <form class="email-form" id="alert-form">
+          <input type="email" id="alert-email" placeholder="you@domain.com" required />
+          <button type="submit" class="btn primary" data-i18n="ctaBtn">Join Free Alert List</button>
+          <a href="./rss.xml" class="btn">RSS</a>
+        </form>
+        <div id="alert-msg" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
+      </div>
+
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+          <span class="mono" style="font-size:11.5px;font-weight:700;color:var(--accent);" data-i18n="cardHeading">TODAY'S 1200×675 X CARD</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a class="btn primary" href="https://x.com/IronFloorQuant" target="_blank" rel="noopener noreferrer">𝕏 Follow @IronFloorQuant</a>
+            <button type="button" class="btn" id="btn-copy-tweet" data-i18n="btnCopyTweet">Copy Tweet</button>
+            <a class="btn" href="./cards/daily_card.png" download="ironfloor_daily_card.png" data-i18n="btnDlPng">Download PNG</a>
+          </div>
+        </div>
+        <img src="./cards/daily_card.png" alt="IronFloor Quant Daily BTC Playbook Card" style="width:100%;border-radius:6px;border:1px solid var(--border);display:block;" />
+      </div>
+    </section>
+
+    <!-- FOOTER & MANDATORY DISCLAIMER -->
+    <footer class="footer">
+      <div>
+        <strong>IronFloor Quant</strong> · <span data-i18n="footerTag">Pure Data Visualization &amp; Systematic Statistical Research Tool.</span><br />
+        <span data-i18n="footerDisclaimer">Disclaimer: For informational and statistical research purposes only. Not financial advice. Past rule-based backtests do not guarantee future results.</span>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        <a href="https://x.com/IronFloorQuant" target="_blank" rel="noopener noreferrer"><strong>𝕏 @IronFloorQuant</strong></a>
+        <a href="./methodology.html" data-i18n="linkMethod">Methodology</a>
+        <a href="./privacy.html" data-i18n="linkPrivacy">Privacy &amp; Terms</a>
+        <a href="./rss.xml">RSS</a>
+        <a href="./data/latest.json" target="_blank">JSON</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const fmtPx = (v) => v == null ? "—" : "$" + Math.round(v).toLocaleString("en-US");
+    const fmtPct = (v, d = 1) => v == null ? "—" : (v >= 0 ? "+" : "") + Number(v).toFixed(d) + "%";
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    };
+
+    // Multi-Language State (7 Top Crypto Trading Languages)
+    function detectInitialLang() {
+      const saved = localStorage.getItem("ifq_lang");
+      if (saved && window.IFQ_I18N && window.IFQ_I18N[saved]) return saved;
+      const nav = (navigator.language || "en").toLowerCase();
+      if (nav.startsWith("ko")) return "ko";
+      if (nav.startsWith("ja")) return "ja";
+      if (nav.startsWith("zh")) return "zh-TW";
+      if (nav.startsWith("es")) return "es";
+      if (nav.startsWith("pt")) return "pt";
+      if (nav.startsWith("tr")) return "tr";
+      return "en";
+    }
+
+    let CUR_LANG = detectInitialLang();
+    const T = () => (window.IFQ_I18N && window.IFQ_I18N[CUR_LANG]) || window.IFQ_I18N.en;
+
+    function applyStaticI18n() {
+      const dict = T();
+      document.documentElement.lang = CUR_LANG;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] != null) el.textContent = dict[key];
+      });
+    }
+
+    function initLangSwitcher() {
+      const sel = document.getElementById("lang-select");
+      sel.innerHTML = (window.IFQ_LANGS || []).map((l) => `<option value="${l.code}">${l.label}</option>`).join("");
+      sel.value = CUR_LANG;
+      applyStaticI18n();
+      sel.addEventListener("change", () => {
+        CUR_LANG = sel.value;
+        localStorage.setItem("ifq_lang", CUR_LANG);
+        applyStaticI18n();
+        if (LIVE_DATA) render(LIVE_DATA);
+        toast("Language: " + sel.options[sel.selectedIndex].text);
+      });
+    }
+
+    // 3-State Theme Switcher (Dark / Light / System)
+    function initTheme() {
+      const apply = (mode) => {
+        document.documentElement.setAttribute("data-theme", mode);
+        localStorage.setItem("ifq_theme", mode);
+        document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-set-theme") === mode);
+        });
+      };
+      apply(localStorage.getItem("ifq_theme") || "system");
+      document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+        btn.addEventListener("click", () => apply(btn.getAttribute("data-set-theme")));
+      });
+    }
+
+    let LIVE_DATA = null;
+    let TWEET_COPY = "";
+
+    function renderEquitySvg(eq) {
+      const W = 540, H = 220, padL = 42, padR = 14, padT = 16, padB = 26;
+      const dates = eq.dates, bh = eq.bh, sp = eq.spot;
+      const allV = bh.concat(sp).map((v) => Math.log10(Math.max(0.2, v)));
+      const minY = Math.min(...allV), maxY = Math.max(...allV);
+      const sx = (i) => padL + (i / Math.max(1, dates.length - 1)) * (W - padL - padR);
+      const sy = (v) => padT + (1 - (Math.log10(Math.max(0.2, v)) - minY) / Math.max(0.01, maxY - minY)) * (H - padT - padB);
+      const pathOf = (arr) => arr.map((v, i) => `${i === 0 ? "M" : "L"}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+      const ticks = [1, 10, 50, 150].filter((t) => Math.log10(t) >= minY - 0.1 && Math.log10(t) <= maxY + 0.15);
+      const grid = ticks.map((t) => {
+        const y = sy(t).toFixed(1);
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3"/>
+                <text x="${padL - 6}" y="${+y + 3}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.6" font-family="monospace">${t}x</text>`;
+      }).join("");
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;color:var(--text);">
+        ${grid}
+        <path d="${pathOf(bh)}" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.85"/>
+        <path d="${pathOf(sp)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+        <text x="${padL}" y="${H - 6}" font-size="10" fill="currentColor" opacity="0.6" font-family="monospace">${dates[0]}</text>
+        <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.6" font-family="monospace">${dates[dates.length - 1]}</text>
+        <rect x="${padL + 8}" y="${padT + 2}" width="182" height="34" rx="5" fill="var(--bg-elev)" fill-opacity="0.88" stroke="var(--border)"/>
+        <line x1="${padL + 16}" y1="${padT + 14}" x2="${padL + 30}" y2="${padT + 14}" stroke="var(--accent)" stroke-width="2.5"/>
+        <text x="${padL + 36}" y="${padT + 18}" font-size="10.5" font-weight="700" fill="var(--accent)" font-family="monospace">Spot Rule ${sp[sp.length - 1].toFixed(1)}x</text>
+        <line x1="${padL + 16}" y1="${padT + 28}" x2="${padL + 30}" y2="${padT + 28}" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="3 2"/>
+        <text x="${padL + 36}" y="${padT + 32}" font-size="10.5" fill="var(--muted)" font-family="monospace">Buy &amp; Hold ${bh[bh.length - 1].toFixed(1)}x</text>
+      </svg>`;
+    }
+
+    function updatePerpCalc() {
+      const dict = T();
+      const eq = +document.getElementById("cp-eq").value || 0;
+      const riskPct = (+document.getElementById("cp-risk").value || 1) / 100;
+      const side = document.getElementById("cp-side").value;
+      const entry = +document.getElementById("cp-entry").value || 0;
+      const stop = +document.getElementById("cp-stop").value || 0;
+      const tp = +document.getElementById("cp-tp").value || 0;
+      const out = document.getElementById("cp-out");
+      if (eq <= 0 || entry <= 0 || stop <= 0 || entry === stop) {
+        out.innerHTML = "<div style='grid-column:1/-1;color:var(--red);'>Invalid Entry / Stop</div>";
+        return;
+      }
+      const isLong = side === "long";
+      if ((isLong && stop >= entry) || (!isLong && stop <= entry)) {
+        out.innerHTML = "<div style='grid-column:1/-1;color:var(--red);'>LONG: Stop &lt; Entry | SHORT: Stop &gt; Entry</div>";
+        return;
+      }
+      const friction = 0.004;
+      const rawStopPct = Math.abs(entry - stop) / entry;
+      const effStopPct = rawStopPct + friction;
+      const riskUsd = eq * riskPct;
+      const notional = riskUsd / effStopPct;
+      const qtyBtc = notional / entry;
+      const safeLevRule = Math.max(1, Math.floor(1 / (1.5 * rawStopPct + 0.005)));
+      const rgCap = LIVE_DATA ? LIVE_DATA.riskGate.maxSafeLev : 12;
+      const recLev = Math.min(safeLevRule, rgCap);
+      const marginReq = notional / recLev;
+      const estLiq = isLong ? entry * (1 - 1 / recLev + 0.005) : entry * (1 + 1 / recLev - 0.005);
+      const netTpPct = Math.abs(tp - entry) / entry - friction;
+      const netRR = netTpPct > 0 ? netTpPct / effStopPct : 0;
+
+      out.innerHTML = `
+        <div><div class="kpi-lbl">${dict.outPosSize}</div><div style="font-size:17px;font-weight:800;color:var(--accent);">${qtyBtc.toFixed(4)} BTC</div><div class="kpi-sub">${fmtPx(notional)}</div></div>
+        <div><div class="kpi-lbl">${dict.outMaxLev}</div><div style="font-size:17px;font-weight:800;color:var(--blue);">${recLev}x</div><div class="kpi-sub">Margin ~${fmtPx(marginReq)} · Liq ${fmtPx(estLiq)}</div></div>
+        <div><div class="kpi-lbl">${dict.outMaxRisk}</div><div style="font-size:17px;font-weight:800;color:var(--red);">-${fmtPx(riskUsd)}</div><div class="kpi-sub">Stop ${(rawStopPct * 100).toFixed(2)}%</div></div>
+        <div><div class="kpi-lbl">${dict.outNetRr}</div><div style="font-size:17px;font-weight:800;color:${netRR >= 1.2 ? 'var(--green)' : 'var(--amber)'};">${netRR.toFixed(2)}x</div><div class="kpi-sub">Liq Dist ≥ 1.5× Stop ✓</div></div>
+      `;
+    }
+
+    function updateSpotCalc() {
+      const dict = T();
+      const px = LIVE_DATA ? LIVE_DATA.market.price : 47000;
+      const btc = +document.getElementById("cs-btc").value || 0;
+      const cash = +document.getElementById("cs-cash").value || 0;
+      const tgt = (+document.getElementById("cs-tgt").value || 0) / 100;
+      const btcVal = btc * px;
+      const total = btcVal + cash;
+      const curPct = total > 0 ? btcVal / total : 0;
+      const diffPct = tgt - curPct;
+      const diffUsd = diffPct * total;
+      const diffBtc = diffUsd / px;
+      let action = dict.holdNoChurn;
+      let col = "var(--accent)";
+      if (Math.abs(diffPct) >= 0.05) {
+        action = diffUsd > 0 ? `BUY ${diffBtc.toFixed(4)} BTC` : `TRIM ${Math.abs(diffBtc).toFixed(4)} BTC`;
+        col = diffUsd > 0 ? "var(--green)" : "var(--amber)";
+      }
+      document.getElementById("cs-out").innerHTML = `
+        <div><div class="kpi-lbl">${dict.outPortTotal}</div><div style="font-size:17px;font-weight:800;">${fmtPx(total)}</div><div class="kpi-sub">BTC ${fmtPx(px)}</div></div>
+        <div><div class="kpi-lbl">${dict.outCurSpot}</div><div style="font-size:17px;font-weight:800;">${(curPct * 100).toFixed(1)}%</div><div class="kpi-sub">Target ${(tgt * 100).toFixed(0)}%</div></div>
+        <div><div class="kpi-lbl">${dict.outAction}</div><div style="font-size:15.5px;font-weight:800;color:${col};">${action}</div><div class="kpi-sub">${Math.abs(diffPct) >= 0.05 ? fmtPx(Math.abs(diffUsd)) : "±5% band"}</div></div>
+        <div><div class="kpi-lbl">${dict.outPostCash}</div><div style="font-size:17px;font-weight:800;">${fmtPx(total * (1 - tgt))}</div><div class="kpi-sub">Iron Floor dry powder</div></div>
+      `;
+    }
+
+    function loadSetupIntoCalc(s) {
+      document.querySelector('[data-calc-tab="perp"]').click();
+      document.getElementById("cp-side").value = s.side;
+      document.getElementById("cp-entry").value = s.entry;
+      document.getElementById("cp-stop").value = s.stop;
+      document.getElementById("cp-tp").value = s.tp1;
+      updatePerpCalc();
+      document.getElementById("calculator").scrollIntoView({ behavior: "smooth" });
+      toast(`${s.side.toUpperCase()} @ ${fmtPx(s.entry)}`);
+    }
+
+    function render(d) {
+      LIVE_DATA = d;
+      const dict = T();
+      const m = d.market, st = d.stage, rg = d.riskGate, sp = d.spotPlaybook, pp = d.perpPlaybook, val = d.valuation;
+
+      // Hero
+      document.getElementById("hero-price").textContent = "$" + m.price.toLocaleString("en-US", { maximumFractionDigits: 0 });
+      const chgEl = document.getElementById("hero-chg");
+      chgEl.textContent = fmtPct(m.chg24hPct, 2) + " (24h)";
+      chgEl.className = "mono " + (m.chg24hPct >= 0 ? "text-green" : "text-red");
+      document.getElementById("hero-source").textContent = d.source;
+      document.getElementById("hero-updated").textContent = dict.updated + " " + d.generatedAtUtc.replace("T", " ").replace("Z", " UTC");
+
+      const stageTuple = (dict.stages && dict.stages[st.idx]) || [`${st.code}: ${st.name.toUpperCase()}`, st.summary];
+      const stPill = document.getElementById("hero-stage-pill");
+      stPill.textContent = stageTuple[0];
+      stPill.className = `pill ${st.tone}`;
+      document.getElementById("hero-pl-pill").textContent = `OOS Power-Law: ${val.quintile} (${val.plPct}%)`;
+      document.getElementById("hero-fng-pill").textContent = `F&G: ${rg.factors.fngValue ?? "—"} (${rg.factors.fngLabel ?? "—"})`;
+      document.getElementById("hero-stage-desc").textContent = stageTuple[1];
+
+      const rgBox = document.getElementById("hero-risk-box");
+      rgBox.className = "risk-box " + (rg.level === "NORMAL" ? "normal" : rg.level === "CAUTION" ? "caution" : "circuit");
+      document.getElementById("hero-rg-level").textContent = (dict.rgLevels && dict.rgLevels[rg.level]) || rg.level;
+      document.getElementById("hero-max-lev").textContent = rg.maxSafeLev + "x";
+      document.getElementById("hero-rg-note").textContent = rg.reasons.length
+        ? `${dict.activeTriggers}: ${rg.reasons.join(" · ")}`
+        : dict.riskGateNote;
+
+      // Spot Playbook
+      document.getElementById("spot-target").textContent = sp.targetPct + "%";
+      document.getElementById("spot-breakdown").textContent = `Ens4 ${sp.ens4BullCount}/4 · Q1 Floor ${sp.leftFloorPct}%`;
+      document.getElementById("spot-iron-floor").textContent = fmtPx(sp.ironFloorPx);
+      document.getElementById("spot-anchor-band").textContent = `4-Anchor: ${fmtPx(sp.bottomZoneLo)}–${fmtPx(sp.bottomZoneHi)}`;
+      document.getElementById("spot-next-flip").textContent = fmtPx(sp.nearestFlip.flipPx);
+      document.getElementById("spot-next-flip-sub").textContent = `MA${sp.nearestFlip.len} (${fmtPct(sp.nearestFlip.flipDistPct)})`;
+      document.getElementById("spot-vol-badge").textContent = sp.volumeState;
+      document.getElementById("spot-vol-desc").textContent = sp.volumeDesc;
+      document.getElementById("spot-right-buy").textContent = fmtPx(sp.rightReversalPx);
+
+      document.getElementById("spot-ladder-body").innerHTML = sp.bidLadder.map((row) => `
+        <tr>
+          <td><strong>${row.tier}</strong></td>
+          <td class="mono text-green"><strong>${fmtPx(row.price)}</strong></td>
+          <td class="mono">${row.allocPct}%</td>
+          <td style="font-size:12px;">${row.note}</td>
+        </tr>
+      `).join("");
+
+      // Perp Playbook
+      document.getElementById("perp-4h-regime").textContent = pp.rg4h ? `4H: ${pp.rg4h.label} · ADX ${pp.rg4h.adx} · RSI ${pp.rg4h.rsi}` : "4H Feed Offline";
+      const setupsWrap = document.getElementById("perp-setups-wrap");
+      setupsWrap.innerHTML = "";
+      pp.setups4h.slice(0, 3).forEach((s) => {
+        const div = document.createElement("div");
+        div.className = `setup-card ${s.side}`;
+        div.innerHTML = `
+          <div class="setup-top">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="pill ${s.side === 'long' ? 'bull' : 'bear'} mono">${s.side.toUpperCase()}</span>
+              <strong style="font-size:13.5px;">${s.name}</strong>
+              <span class="mono text-muted" style="font-size:11.5px;">${s.align}</span>
+            </div>
+            <button type="button" class="btn">${dict.btnLoadCalc}</button>
+          </div>
+          <div class="setup-nums mono">
+            <div><span class="text-muted">${dict.lblEntryZone}</span><br/><strong>${fmtPx(s.zoneLo)}–${fmtPx(s.zoneHi)}</strong></div>
+            <div><span class="text-muted">${dict.lblHardStop}</span><br/><strong class="text-red">${fmtPx(s.stop)} (-${s.stopPct}%)</strong></div>
+            <div><span class="text-muted">${dict.lblTargetTp}</span><br/><strong class="text-green">${fmtPx(s.tp1)} (+${s.tpPct}%)</strong></div>
+            <div><span class="text-muted">${dict.lblNetRrLev}</span><br/><strong class="text-accent">${s.netRR}x · ${s.safeLev}x</strong></div>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">${dict.lblRule}: ${s.triggerRule}</div>
+        `;
+        div.querySelector("button").addEventListener("click", () => loadSetupIntoCalc(s));
+        setupsWrap.appendChild(div);
+      });
+
+      // Satellite Sleeve
+      const sat = pp.satellite;
+      document.getElementById("sat-grid").innerHTML = `
+        <div class="sat-box">
+          <div class="mono text-accent" style="font-weight:700;margin-bottom:4px;">${dict.sat8xTitle}</div>
+          <div>${dict.lblStatus}: <strong>${sat.gun2Status}</strong></div>
+          <div class="mono">G1: ${fmtPx(sat.gun1TriggerPx)} | G2: ${fmtPx(sat.gun2TriggerPx)}</div>
+          <div class="text-muted" style="font-size:11px;margin-top:4px;">${sat.longStopRule}</div>
+        </div>
+        <div class="sat-box">
+          <div class="mono text-red" style="font-weight:700;margin-bottom:4px;">${dict.sat4xTitle}</div>
+          <div>${dict.lblStatus}: <strong>${sat.bearShortStatus}</strong></div>
+          <div class="mono">${dict.lblTrigger}: ${fmtPx(sat.bearShortTriggerPx)}</div>
+          <div class="text-muted" style="font-size:11px;margin-top:4px;">${sat.bearShortStopRule}</div>
+        </div>
+        <div class="sat-box">
+          <div class="mono text-blue" style="font-weight:700;margin-bottom:4px;">${dict.satOptTitle}</div>
+          <div>${dict.lblStatus}: <strong>${sat.optionStatus}</strong> (${sat.optionDte} DTE)</div>
+          <div class="mono">Exp ${sat.optionExpiry} · K=${fmtPx(sat.optionStrike)}</div>
+          <div class="text-muted" style="font-size:11px;margin-top:4px;">IV ~${sat.optionIvPct}% · Theo ~${fmtPx(sat.optionTheoUsd)}</div>
+        </div>
+      `;
+
+      // Zone 2: Visual Exact Levels Ladder
+      const lvn = dict.lvNames || window.IFQ_I18N.en.lvNames;
+      const rawLevels = [
+        { name: lvn.bullBreakout, px: sat.gun2TriggerPx, col: "var(--blue)" },
+        { name: `${lvn.nearestFlip} (MA${sp.nearestFlip.len})`, px: sp.nearestFlip.flipPx, col: "var(--amber)" },
+        { name: lvn.rightRev, px: sp.rightReversalPx, col: "var(--accent)" },
+        ...(pp.setups4h.find((x) => x.side === "short") ? [{ name: lvn.resShort, px: pp.setups4h.find((x) => x.side === "short").entry, col: "var(--red)" }] : []),
+        { name: lvn.liveSpot, px: m.price, col: "var(--text)", isLive: true },
+        ...(pp.setups4h.find((x) => x.side === "long") ? [{ name: lvn.supLong, px: pp.setups4h.find((x) => x.side === "long").entry, col: "var(--green)" }] : []),
+        { name: lvn.ironFloor, px: sp.ironFloorPx, col: "var(--green)" },
+        { name: lvn.anchorLow, px: sp.bottomZoneLo, col: "var(--accent)" },
+      ].sort((a, b) => b.px - a.px);
+
+      const minLv = Math.min(...rawLevels.map((l) => l.px)) * 0.92;
+      const maxLv = Math.max(...rawLevels.map((l) => l.px)) * 1.03;
+      document.getElementById("levels-ladder").innerHTML = rawLevels.map((l) => {
+        const wPct = Math.max(6, Math.min(100, ((l.px - minLv) / (maxLv - minLv)) * 100));
+        const dist = (l.px / m.price - 1) * 100;
+        return `
+          <div class="ladder-row" style="${l.isLive ? 'background:var(--accent-soft);padding:7px 8px;border-radius:6px;font-weight:800;' : ''}">
+            <div style="color:${l.col};font-weight:${l.isLive ? 800 : 600};">${l.name}</div>
+            <div class="ladder-bar-wrap"><div class="ladder-bar" style="width:${wPct.toFixed(1)}%;background:${l.col};"></div></div>
+            <div class="mono" style="text-align:right;font-weight:700;color:${l.col};">${fmtPx(l.px)}</div>
+            <div class="mono text-muted" style="text-align:right;">${l.isLive ? "NOW" : fmtPct(dist, 1)}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("proj-path-body").innerHTML = sat.projectedPath.map((p) => `
+        <tr>
+          <td class="mono">${p.days === 0 ? "T+0" : "T+" + p.days + "D"}</td>
+          <td class="mono">${fmtPx(p.ma200)}</td>
+          <td class="mono">${fmtPx(p.hi50)}</td>
+          <td class="mono text-blue"><strong>${fmtPx(p.breakoutPx)}</strong></td>
+        </tr>
+      `).join("");
+
+      // Ens4 Table
+      document.getElementById("sigma30-lbl").textContent = `30D σ₃₀ = ${m.sigma30Pct}%`;
+      document.getElementById("ens4-table-body").innerHTML = sp.maCards.map((c) => `
+        <tr>
+          <td class="mono"><strong>MA${c.len}</strong></td>
+          <td class="mono">${fmtPx(c.ma)}</td>
+          <td><span class="pill ${c.state === 'BULL' ? 'bull' : 'bear'} mono">${c.state} (${c.daysIn}d)</span></td>
+          <td class="mono text-amber"><strong>${fmtPx(c.flipPx)}</strong></td>
+          <td class="mono">${fmtPct(c.flipDistPct, 1)}</td>
+        </tr>
+      `).join("");
+
+      // Polymarket
+      document.getElementById("pm-table-body").innerHTML = d.polymarket.length
+        ? d.polymarket.map((p) => `
+            <tr>
+              <td style="font-size:12.5px;">${p.question}</td>
+              <td class="mono text-accent"><strong>${p.yesPct}%</strong></td>
+              <td class="mono text-muted">$${(p.volumeUsd / 1e6).toFixed(2)}M</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="3" class="text-muted">${dict.pmEmpty}</td></tr>`;
+
+      // Zone 3: Leaderboard & Equity Curve
+      document.getElementById("lb-window").textContent = d.leaderboard.window;
+      document.getElementById("equity-svg-wrap").innerHTML = renderEquitySvg(d.leaderboard.equityCurve);
+      document.getElementById("lb-table-body").innerHTML = d.leaderboard.strategies.map((s) => `
+        <tr>
+          <td><strong>${s.name}</strong><br/><span class="text-muted" style="font-size:11px;">${s.friction}</span></td>
+          <td class="mono text-accent"><strong>${s.endMult.toFixed(1)}x</strong></td>
+          <td class="mono text-green">${s.cagrPct.toFixed(1)}%</td>
+          <td class="mono text-red">${s.mddPct.toFixed(1)}%</td>
+          <td class="mono">${s.sharpe != null ? "SR " + s.sharpe : `${s.liqs} liq · ${s.winRatePct}%`}</td>
+        </tr>
+      `).join("");
+
+      const h4 = d.leaderboard.active4h;
+      document.getElementById("h4-friction-box").innerHTML = h4 ? `
+        <div>
+          <div class="mono text-amber" style="font-size:11.5px;font-weight:800;">${dict.frictionTitle}</div>
+          <div style="font-size:13.5px;margin-top:3px;">
+            <strong>${h4.days}D</strong> (${h4.n} trades):
+            Net <strong class="mono ${h4.netRet >= 0 ? 'text-green' : 'text-red'}">${fmtPct(h4.netRet * 100)}</strong>
+            vs. Gross <strong class="mono">${fmtPct(h4.grossRet * 100)}</strong>
+            (Drag: <span class="mono text-amber">-${Math.abs(h4.feeDrag * 100).toFixed(1)}%</span> · WR: <span class="mono">${(h4.winRate * 100).toFixed(0)}%</span> · PF: <span class="mono">${h4.pf}</span>)
+          </div>
+        </div>
+        <div class="text-muted" style="font-size:12px;">${dict.frictionSub}</div>
+      ` : "";
+
+      // Risk Gate Diagnostics
+      const f = rg.factors;
+      const rgRows = [
+        ["Perp Annualized Funding", f.fundingAnnPct != null ? fmtPct(f.fundingAnnPct, 1) : "—", "≥ +50% / ≤ -20%", f.fundingTrig],
+        ["CBOE VIX Index", f.vix != null ? `${f.vix} (${fmtPct(f.vixChgPct, 1)})` : "—", "≥ 25 / +15% 1D", f.vixTrig],
+        ["Nasdaq-100 (NDX)", f.ndx != null ? `${f.ndx.toLocaleString()} (${fmtPct(f.ndxChgPct, 2)})` : "—", "≤ -2.5% 1D", f.ndxTrig],
+        ["24h ★★★ Macro Event", f.event24hTrig ? "Active" : "Clear", "24h lock", f.event24hTrig],
+        ["4H vs. Daily Conflict", f.crossConflict ? "Conflict" : "Aligned", "Halves max lev", f.crossConflict],
+      ];
+      document.getElementById("rg-factors-body").innerHTML = rgRows.map(([n, v, r, trig]) => `
+        <tr>
+          <td><strong>${n}</strong></td>
+          <td class="mono">${v}</td>
+          <td class="mono text-muted" style="font-size:11.5px;">${r}</td>
+          <td><span class="pill ${trig ? 'bear' : 'bull'} mono">${trig ? "TRIGGERED" : "OK"}</span></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("events-body").innerHTML = rg.upcomingEvents.map((e) => `
+        <tr>
+          <td><strong>${e.title}</strong></td>
+          <td class="mono" style="font-size:12px;">${e.t.replace("T", " ").replace("Z", "")}</td>
+          <td class="mono text-amber">${"★".repeat(e.imp)}</td>
+        </tr>
+      `).join("");
+
+      // Power-Law Quintiles
+      document.getElementById("pl-ic-lbl").textContent = `OOS Rank IC: ${val.oosRankIc} · Fair ${fmtPx(val.plFair)}`;
+      document.getElementById("pl-q-body").innerHTML = val.quintileStats.map((q) => {
+        const isCur = ("Q" + q.q) === val.quintile;
+        return `
+          <tr style="${isCur ? 'background:var(--accent-soft);font-weight:700;' : ''}">
+            <td class="mono">Q${q.q} ${isCur ? "◄ NOW" : ""}</td>
+            <td class="mono">${q.n}</td>
+            <td class="mono ${q.win >= 0.7 ? 'text-green' : ''}">${q.win != null ? (q.win * 100).toFixed(0) + "%" : "—"}</td>
+            <td class="mono ${q.med >= 0 ? 'text-green' : 'text-red'}">${q.med != null ? fmtPct(q.med * 100, 0) : "—"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Public Ledger
+      document.getElementById("ledger-body").innerHTML = d.publicLedger.map((r) => `
+        <tr>
+          <td class="mono">${r.date}</td>
+          <td class="mono">${fmtPx(r.price)}</td>
+          <td class="mono">${r.spotTargetPct}%</td>
+          <td class="mono" style="font-size:11.5px;">${r.top4h}</td>
+          <td class="mono">${r.ret7d != null ? fmtPct(r.ret7d, 1) : dict.pending}</td>
+        </tr>
+      `).join("");
+
+      // Sync calculators defaults on first load only
+      if (!window.__ifqCalcInited) {
+        window.__ifqCalcInited = true;
+        document.getElementById("cs-tgt").value = sp.targetPct;
+        if (pp.setups4h.length) {
+          const s0 = pp.setups4h[0];
+          document.getElementById("cp-side").value = s0.side;
+          document.getElementById("cp-entry").value = s0.entry;
+          document.getElementById("cp-stop").value = s0.stop;
+          document.getElementById("cp-tp").value = s0.tp1;
+        }
+      }
+      updatePerpCalc();
+      updateSpotCalc();
+    }
+
+    // Boot
+    initTheme();
+    initLangSwitcher();
+
+    document.querySelectorAll("[data-calc-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.getAttribute("data-calc-tab");
+        document.querySelectorAll("[data-calc-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+        document.getElementById("calc-perp-pane").style.display = t === "perp" ? "block" : "none";
+        document.getElementById("calc-spot-pane").style.display = t === "spot" ? "block" : "none";
+      });
+    });
+    ["cp-eq", "cp-risk", "cp-side", "cp-entry", "cp-stop", "cp-tp"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updatePerpCalc);
+    });
+    ["cs-btc", "cs-cash", "cs-tgt"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateSpotCalc);
+    });
+
+    document.getElementById("alert-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("alert-email").value.trim();
+      if (!email) return;
+      const list = JSON.parse(localStorage.getItem("ifq_waitlist") || "[]");
+      if (!list.includes(email)) list.push(email);
+      localStorage.setItem("ifq_waitlist", JSON.stringify(list));
+      document.getElementById("alert-msg").innerHTML = `<span class="text-green">✓ Recorded <strong>${email}</strong> locally. Connect Formspree/Cloudflare Worker endpoint in production to auto-sync with Resend.</span>`;
+      document.getElementById("alert-email").value = "";
+      toast("Subscribed!");
+    });
+
+    document.getElementById("btn-copy-tweet").addEventListener("click", async () => {
+      if (!TWEET_COPY) return;
+      try {
+        await navigator.clipboard.writeText(TWEET_COPY);
+        toast("Copied!");
+      } catch {
+        toast("Open docs/cards/daily_tweet.txt");
+      }
+    });
+
+    Promise.all([
+      fetch("./data/latest.json").then((r) => r.json()),
+      fetch("./cards/daily_tweet.txt").then((r) => r.text()).catch(() => ""),
+    ]).then(([data, tweet]) => {
+      TWEET_COPY = tweet;
+      render(data);
+    }).catch((err) => {
+      document.getElementById("hero-source").textContent = "Failed to load data/latest.json: " + err.message;
+    });
+  </script>
+</body>
+</html>

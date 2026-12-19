@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Methodology &amp; Transparent Math — IronFloor Quant</title>
+  <style>
+    :root { --bg:#0b0f17; --card:#111827; --border:#243247; --text:#f1f5f9; --muted:#94a3b8; --accent:#14b8a6; --blue:#38bdf8; }
+    @media (prefers-color-scheme: light) {
+      :root[data-theme="system"] { --bg:#f8fafc; --card:#ffffff; --border:#dce3ec; --text:#0f172a; --muted:#475569; --accent:#0d9488; --blue:#0284c7; }
+    }
+    :root[data-theme="light"] { --bg:#f8fafc; --card:#ffffff; --border:#dce3ec; --text:#0f172a; --muted:#475569; --accent:#0d9488; --blue:#0284c7; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:860px; margin:0 auto; padding:32px 20px 64px; }
+    a { color:var(--accent); text-decoration:none; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin:16px 0; }
+    h1 { font-size:26px; margin:8px 0 6px; }
+    h2 { font-size:17px; color:var(--accent); margin:0 0 10px; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:rgba(148,163,184,0.14); padding:2px 6px; border-radius:4px; font-size:13px; }
+    .muted { color:var(--muted); font-size:14px; }
+  </style>
+  <script>
+    const saved = localStorage.getItem("ifq_theme") || "system";
+    document.documentElement.setAttribute("data-theme", saved);
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="./index.html">← Back to IronFloor Quant Dashboard</a></p>
+    <h1>Transparent Math &amp; Anti-Overfitting Methodology</h1>
+    <p class="muted">Every indicator published on IronFloor Quant follows three non-negotiable engineering rules: 100% free public data sources, strict out-of-sample (zero lookahead) validation, and honest net-of-fee accounting.</p>
+
+    <div class="card">
+      <h2>1. Volatility-Buffered Trend Ensemble (Ens4 ±1σ₃₀)</h2>
+      <p>Instead of raw moving average crossovers that get whipsawed in choppy markets, IronFloor Quant tracks four daily simple moving averages — <code>MA100</code>, <code>MA120</code>, <code>MA150</code>, and <code>MA200</code> — buffered by <code>±1.0 × σ₃₀</code> (the rolling 30-day standard deviation of daily log returns). A trend flips bearish only on a daily close below <code>MA × (1 - σ₃₀)</code> and flips bullish only above <code>MA × (1 + σ₃₀)</code>. Each line contributes 25% to the composite score (0/4 to 4/4).</p>
+    </div>
+
+    <div class="card">
+      <h2>2. Strict Out-of-Sample Power-Law Valuation (Q1–Q5)</h2>
+      <p>BTC log-price <code>log₁₀(Price)</code> exhibits a long-term linear relationship against <code>log₁₀(Days since Genesis, 2009-01-03)</code>. To eliminate lookahead bias, every historical point since 2017 is fitted via an expanding-window OLS regression using <em>only data available up to that day</em>. Current residuals are bucketed into historical quintiles: <code>Q1 (≤20%)</code> activates a 25% left-side spot allocation floor, while <code>Q5 (&gt;80%)</code> linearly tapers spot exposure down toward 50% of trend weight.</p>
+    </div>
+
+    <div class="card">
+      <h2>3. 14-Year 4-Anchor Macro Bottom &amp; 3-Year Volume Profile (HVN)</h2>
+      <p>The Macro Iron Floor fuses four independent historical cycle anchors — (1) diminishing peak-to-trough drawdown across 2013–15, 2017–18, and 2021–22 cycles, (2) 200-week moving average floor ratios, (3) OOS Power-Law lower bands, and (4) 200-day Mayer extreme ratios — refined by the 3-year High Volume Node (HVN, $1,000 bins) and 90-day capitulation climax volume detection.</p>
+    </div>
+
+    <div class="card">
+      <h2>4. Independent 5-Factor Risk Gate &amp; 0.4% Friction Audit</h2>
+      <p>Risk management overrides directional bias. The independent Risk Gate monitors perpetual annualized funding (<code>≥ +50%</code> or <code>≤ -20%</code>), equity fear (<code>VIX ≥ 25</code> or <code>+15%</code> 1D jump), Nasdaq-100 stress (<code>≤ -2.5%</code> 1D), 24-hour high-impact macro releases (FOMC, CPI, NFP, BoJ, quarterly expiry), and 4H-vs-Daily trend conflict. Escalation automatically cuts maximum permissible perpetual leverage by 50% (Caution) or 67% (Circuit Breaker) without disturbing core spot holdings.</p>
+      <p>All active 4H setups and rolling 4H backtests deduct a strict <code>0.40%</code> round-trip friction cost (<code>0.10% × 2</code> taker fee + <code>0.20%</code> estimated stop slippage). Satellite multi-gun backtests deduct taker fees, stop slippage, and regime-dependent perpetual funding rates.</p>
+    </div>
+
+    <div class="card">
+      <h2>5. Full Disclaimer</h2>
+      <p class="muted">For informational, educational, and statistical research purposes only. Nothing on this website, in its RSS feed, email alerts, or social media graphics constitutes financial, investment, trading, or legal advice. Systematic model outputs and historical backtests (even strict out-of-sample) do not guarantee future performance. Digital assets and leveraged derivatives carry substantial risk of total loss.</p>
+    </div>
+  </div>
+</body>
+</html>
