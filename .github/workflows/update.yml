@@ -47,3 +47,11 @@ jobs:
           git add docs/data/latest.json docs/cards/daily_card.png docs/cards/daily_tweet.txt docs/rss.xml data/history_log.json data/alert_state.json
           git diff --staged --quiet || git commit -m "chore: auto-update BTC systematic playbook $(date -u +'%Y-%m-%d %H:%M UTC')"
           git push
+
+      - name: Deploy updated docs/ to Cloudflare Pages
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: f206507987f7cdacda07ec5b2562afaa
+          command: pages deploy docs --project-name=ironfloor-quant --branch=main
