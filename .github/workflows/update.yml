@@ -5,6 +5,12 @@ on:
     # Daily close full update (UTC 00:05) + 4-hour intraday scan
     - cron: '5 0,4,8,12,16,20 * * *'
   workflow_dispatch:
+    inputs:
+      force_alert:
+        description: 'Send a test email alert immediately (ignores cooldown)'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -40,6 +46,7 @@ jobs:
           ALERT_FROM_EMAIL: ${{ secrets.ALERT_FROM_EMAIL }}
           ALERT_TO_EMAILS: ${{ secrets.ALERT_TO_EMAILS }}
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL || 'https://ironfloor-quant.pages.dev' }}
+          FORCE_ALERT: ${{ inputs.force_alert || false }}
         run: python scripts/send_email_alert.py
 
       - name: Commit updated data & daily X card

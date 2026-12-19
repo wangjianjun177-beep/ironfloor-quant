@@ -17,6 +17,7 @@ Environment Variables (GitHub Secrets):
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
@@ -53,8 +54,17 @@ def send_resend(api_key, from_email, to_list, subject, html_body):
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        err_body = ""
+        try:
+            err_body = e.read().decode("utf-8", errors="replace")
+        except Exception:
+            pass
+        print(f"[ERR] Resend API HTTP {e.code}: {err_body}", file=sys.stderr)
+        raise
 
 
 def build_email_html(d, triggers, dashboard_url):
@@ -128,7 +138,10 @@ def main():
     if now_utc.weekday() == 6 and prev.get("lastWeeklyDate") != today:
         triggers.append("Sunday Weekly Playbook & Net-of-Fee Strategy Digest")
 
-    if "--force" in sys.argv and not triggers:
+    force_mode = ("--force" in sys.argv) or (
+        os.environ.get("FORCE_ALERT", "").strip().lower() in ("1", "true", "yes")
+    )
+    if force_mode and not triggers:
         triggers.append("Manual Test Alert (Force Mode)")
 
     new_state = {
@@ -146,10 +159,10 @@ def main():
         return
 
     api_key = os.environ.get("RESEND_API_KEY", "").strip()
-    from_email = os.environ.get("ALERT_FROM_EMAIL", "IronFloor Quant <onboarding@resend.dev>").strip()
+    from_email = os.environ.get("ALERT_FROM_EMAIL", "").strip() or "IronFloor Quant <onboarding@resend.dev>"
     to_raw = os.environ.get("ALERT_TO_EMAILS", "").strip()
     to_list = [e.strip() for e in to_raw.split(",") if e.strip()]
-    dashboard_url = os.environ.get("DASHBOARD_URL", "https://ironfloor-quant.pages.dev")
+    dashboard_url = os.environ.get("DASHBOARD_URL", "").strip() or "https://ironfloor-quant.pages.dev"
 
     subject = f"[IronFloor Quant] BTC ${d['market']['price']:,.0f} — {triggers[0]}"
     html = build_email_html(d, triggers, dashboard_url)
