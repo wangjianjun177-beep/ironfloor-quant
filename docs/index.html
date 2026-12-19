@@ -881,7 +881,8 @@
       const nav = (navigator.language || "en").toLowerCase();
       if (nav.startsWith("ko")) return "ko";
       if (nav.startsWith("ja")) return "ja";
-      if (nav.startsWith("zh")) return "zh-TW";
+      if (nav.startsWith("zh-tw") || nav.startsWith("zh-hk") || nav.startsWith("zh-mo") || nav.includes("hant")) return "zh-TW";
+      if (nav.startsWith("zh")) return "zh-CN";
       if (nav.startsWith("es")) return "es";
       if (nav.startsWith("pt")) return "pt";
       if (nav.startsWith("tr")) return "tr";
