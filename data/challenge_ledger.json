@@ -1,0 +1,44 @@
+{
+  "startDate": "2026-12-20",
+  "startCapitalUsd": 1000.0,
+  "targetCapitalUsd": 1000000.0,
+  "milestones": [
+    1000,
+    2500,
+    10000,
+    50000,
+    250000,
+    1000000
+  ],
+  "cashUsd": 749.5,
+  "spotBtc": 0.005372739151365106,
+  "avgSpotEntry": 46531.2,
+  "openPerp": null,
+  "totalFeesPaidUsd": 0.5,
+  "peakEquityUsd": 1000.0,
+  "maxDrawdownPct": -0.05,
+  "trades": [
+    {
+      "date": "2026-12-20",
+      "timeUtc": "2026-12-20T08:07:41Z",
+      "action": "SPOT BUY",
+      "side": "spot",
+      "price": 46531.2,
+      "sizeUsd": 250.0,
+      "btcQty": 0.005373,
+      "feeUsd": 0.5,
+      "pnlUsd": null,
+      "note": "Day 1 initial 25% Spot core allocation (Iron Floor $42,550)"
+    }
+  ],
+  "dailySnapshots": [
+    {
+      "date": "2026-12-20",
+      "day": 1,
+      "btcPrice": 46531.2,
+      "equityUsd": 999.5,
+      "retPct": -0.05,
+      "spotAllocPct": 25.0
+    }
+  ]
+}

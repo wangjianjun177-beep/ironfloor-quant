@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_DAILY_PATH = os.path.join(ROOT, "data", "btc_daily_base.json")
 MACRO_EVENTS_PATH = os.path.join(ROOT, "data", "macro_events.json")
 HISTORY_LOG_PATH = os.path.join(ROOT, "data", "history_log.json")
+CHALLENGE_LEDGER_PATH = os.path.join(ROOT, "data", "challenge_ledger.json")
 OUT_LATEST_PATH = os.path.join(ROOT, "docs", "data", "latest.json")
 OUT_RSS_PATH = os.path.join(ROOT, "docs", "rss.xml")
 
@@ -1722,6 +1723,19 @@ def run():
 
     payload["publicLedger"] = history_log[:20]
 
+    challenge_state = update_challenge_ledger(
+        px=px,
+        spot_target_pct=spot_target_pct,
+        setups_4h=setups_4h,
+        risk_level=risk_level,
+        max_lev=max_lev,
+        iron_floor_px=bot_fit["vp"]["exactLowBuy"],
+        right_rev_px=bot_fit["vp"]["vpRightBuy"],
+        nearest_flip_px=nearest_flip["flipPx"],
+        today_utc=today_utc,
+    )
+    payload["challenge"] = challenge_state
+
     os.makedirs(os.path.dirname(OUT_LATEST_PATH), exist_ok=True)
     with open(OUT_LATEST_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
@@ -1760,6 +1774,315 @@ def run():
     print(f"     OOS Power-Law: {payload['valuation']['quintile']} ({payload['valuation']['plPct']}%) | Fair: ${pl_fair:,.0f}")
     if h4_audit:
         print(f"     Active 4H ({h4_audit['days']}d, {h4_audit['n']} trades, -0.4%/RT): Net {h4_audit['netRet']*100:+.1f}% vs Gross {h4_audit['grossRet']*100:+.1f}% (WR {h4_audit['winRate']*100:.0f}%)")
+
+
+def update_challenge_ledger(
+    px,
+    spot_target_pct,
+    setups_4h,
+    risk_level,
+    max_lev,
+    iron_floor_px,
+    right_rev_px,
+    nearest_flip_px,
+    today_utc,
+):
+    """Deterministic, auditable $1,000 -> $1,000,000 Public Systematic BTC Challenge (paper ledger)."""
+    milestones = [1000, 2500, 10000, 50000, 250000, 1000000]
+    spot_fee_rate = 0.002  # 0.20% one-way Spot fee + slippage
+    perp_side_fee = 0.002  # 0.20% per side (0.40% RT) Perp fee + slippage
+    start_cap = 1000.0
+    target_cap = 1000000.0
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    state = None
+    if os.path.exists(CHALLENGE_LEDGER_PATH):
+        try:
+            with open(CHALLENGE_LEDGER_PATH, "r", encoding="utf-8") as f:
+                state = json.load(f)
+        except Exception:
+            state = None
+
+    if not state or not isinstance(state, dict) or not state.get("startDate"):
+        start_date = today_utc
+        buy_notional = round(start_cap * (spot_target_pct / 100.0), 4)
+        fee = round(buy_notional * spot_fee_rate, 4)
+        spot_btc = buy_notional / px if px > 0 else 0.0
+        cash_usd = round(start_cap - buy_notional - fee, 4)
+        trades = []
+        if buy_notional > 0:
+            trades.append({
+                "date": today_utc,
+                "timeUtc": now_iso,
+                "action": "SPOT BUY",
+                "side": "spot",
+                "price": round(px, 2),
+                "sizeUsd": round(buy_notional, 2),
+                "btcQty": round(spot_btc, 6),
+                "feeUsd": round(fee, 2),
+                "pnlUsd": None,
+                "note": f"Day 1 initial {spot_target_pct}% Spot core allocation (Iron Floor ${iron_floor_px:,.0f})",
+            })
+        state = {
+            "startDate": start_date,
+            "startCapitalUsd": start_cap,
+            "targetCapitalUsd": target_cap,
+            "milestones": milestones,
+            "cashUsd": cash_usd,
+            "spotBtc": spot_btc,
+            "avgSpotEntry": round(px, 2) if spot_btc > 0 else 0.0,
+            "openPerp": None,
+            "totalFeesPaidUsd": round(fee, 4),
+            "peakEquityUsd": start_cap,
+            "maxDrawdownPct": 0.0,
+            "trades": trades,
+            "dailySnapshots": [],
+        }
+    else:
+        cash_usd = float(state.get("cashUsd", start_cap))
+        spot_btc = float(state.get("spotBtc", 0.0))
+        avg_spot_entry = float(state.get("avgSpotEntry", px))
+        total_fees = float(state.get("totalFeesPaidUsd", 0.0))
+        open_perp = state.get("openPerp")
+        trades = state.get("trades", [])
+
+        # 1) Manage open paper-trade Perp satellite position (SL / TP1)
+        if open_perp:
+            side = open_perp["side"]
+            stop_px = float(open_perp["stop"])
+            tp_px = float(open_perp["tp1"])
+            hit_stop = (px <= stop_px) if side == "long" else (px >= stop_px)
+            hit_tp = (px >= tp_px) if side == "long" else (px <= tp_px)
+            if hit_stop or hit_tp:
+                qty = float(open_perp["btcQty"])
+                entry_px = float(open_perp["entryPrice"])
+                margin = float(open_perp["marginUsd"])
+                gross_pnl = (px - entry_px) * qty if side == "long" else (entry_px - px) * qty
+                exit_notional = qty * px
+                exit_fee = exit_notional * perp_side_fee
+                net_pnl = gross_pnl - exit_fee - float(open_perp.get("entryFeeUsd", 0.0))
+                cash_usd = max(0.0, cash_usd + margin + gross_pnl - exit_fee)
+                total_fees += exit_fee
+                trades.insert(0, {
+                    "date": today_utc,
+                    "timeUtc": now_iso,
+                    "action": f"CLOSE {side.upper()} ({'TP1' if hit_tp else 'STOP'})",
+                    "side": side,
+                    "price": round(px, 2),
+                    "sizeUsd": round(exit_notional, 2),
+                    "btcQty": round(qty, 6),
+                    "feeUsd": round(exit_fee, 2),
+                    "pnlUsd": round(net_pnl, 2),
+                    "note": f"4H satellite closed at {'TP1' if hit_tp else 'Hard Stop'} (entry ${entry_px:,.0f})",
+                })
+                open_perp = None
+
+        # Current equity before rebalance
+        perp_eq = 0.0
+        if open_perp:
+            qty = float(open_perp["btcQty"])
+            entry_px = float(open_perp["entryPrice"])
+            u_pnl = (px - entry_px) * qty if open_perp["side"] == "long" else (entry_px - px) * qty
+            perp_eq = max(0.0, float(open_perp["marginUsd"]) + u_pnl)
+        spot_val = spot_btc * px
+        eq_now = max(0.0, cash_usd + spot_val + perp_eq)
+        cur_spot_pct = (spot_val / eq_now * 100.0) if eq_now > 0 else 0.0
+
+        # 2) Rebalance Spot Core only when drift >= 5% (avoid fee churn)
+        if eq_now > 0 and abs(spot_target_pct - cur_spot_pct) >= 5.0:
+            target_spot_val = eq_now * (spot_target_pct / 100.0)
+            diff_usd = target_spot_val - spot_val
+            if diff_usd > 10.0 and cash_usd > 10.0:
+                buy_usd = min(diff_usd, cash_usd / (1.0 + spot_fee_rate))
+                fee = buy_usd * spot_fee_rate
+                add_btc = buy_usd / px
+                new_total_btc = spot_btc + add_btc
+                avg_spot_entry = ((spot_btc * avg_spot_entry) + (add_btc * px)) / new_total_btc if new_total_btc > 0 else px
+                spot_btc = new_total_btc
+                cash_usd -= (buy_usd + fee)
+                total_fees += fee
+                trades.insert(0, {
+                    "date": today_utc,
+                    "timeUtc": now_iso,
+                    "action": "SPOT BUY",
+                    "side": "spot",
+                    "price": round(px, 2),
+                    "sizeUsd": round(buy_usd, 2),
+                    "btcQty": round(add_btc, 6),
+                    "feeUsd": round(fee, 2),
+                    "pnlUsd": None,
+                    "note": f"Rebalanced Spot {cur_spot_pct:.0f}% → {spot_target_pct}%",
+                })
+            elif diff_usd < -10.0 and spot_btc > 0:
+                sell_btc = min(spot_btc, abs(diff_usd) / px)
+                sell_usd = sell_btc * px
+                fee = sell_usd * spot_fee_rate
+                realized = (px - avg_spot_entry) * sell_btc - fee
+                spot_btc -= sell_btc
+                cash_usd += (sell_usd - fee)
+                total_fees += fee
+                trades.insert(0, {
+                    "date": today_utc,
+                    "timeUtc": now_iso,
+                    "action": "SPOT SELL",
+                    "side": "spot",
+                    "price": round(px, 2),
+                    "sizeUsd": round(sell_usd, 2),
+                    "btcQty": round(sell_btc, 6),
+                    "feeUsd": round(fee, 2),
+                    "pnlUsd": round(realized, 2),
+                    "note": f"Rebalanced Spot {cur_spot_pct:.0f}% → {spot_target_pct}%",
+                })
+
+        # 3) Open at most 1 paper-trade Perp Satellite position if live price is inside top 4H setup zone
+        if not open_perp and risk_level != "CIRCUIT BREAKER" and setups_4h:
+            top_s = setups_4h[0]
+            z_lo, z_hi = float(top_s["zoneLo"]), float(top_s["zoneHi"])
+            stop_px = float(top_s["stop"])
+            tp_px = float(top_s["tp1"])
+            stop_pct = abs(px - stop_px) / px if px > 0 else 0.0
+            if z_lo <= px <= z_hi and stop_pct > 0.005:
+                risk_budget = eq_now * 0.02
+                notional_by_risk = risk_budget / (stop_pct + 0.004)
+                lev = max(1.0, min(float(max_lev), float(top_s.get("safeLev", max_lev))))
+                max_margin = min(eq_now * 0.10, cash_usd * 0.50)
+                notional = min(notional_by_risk, max_margin * lev)
+                if notional >= 25.0:
+                    margin = notional / lev
+                    entry_fee = notional * perp_side_fee
+                    if cash_usd >= (margin + entry_fee):
+                        qty = notional / px
+                        cash_usd -= (margin + entry_fee)
+                        total_fees += entry_fee
+                        open_perp = {
+                            "side": top_s["side"],
+                            "name": top_s["name"],
+                            "entryPrice": round(px, 2),
+                            "stop": round(stop_px, 2),
+                            "tp1": round(tp_px, 2),
+                            "leverage": round(lev, 1),
+                            "marginUsd": round(margin, 2),
+                            "notionalUsd": round(notional, 2),
+                            "btcQty": round(qty, 6),
+                            "entryFeeUsd": round(entry_fee, 4),
+                            "openedDate": today_utc,
+                        }
+                        trades.insert(0, {
+                            "date": today_utc,
+                            "timeUtc": now_iso,
+                            "action": f"PERP {top_s['side'].upper()} ({lev:.0f}x)",
+                            "side": top_s["side"],
+                            "price": round(px, 2),
+                            "sizeUsd": round(notional, 2),
+                            "btcQty": round(qty, 6),
+                            "feeUsd": round(entry_fee, 2),
+                            "pnlUsd": None,
+                            "note": f"{top_s['name']} | SL ${stop_px:,.0f} · TP ${tp_px:,.0f}",
+                        })
+
+        state["cashUsd"] = round(cash_usd, 4)
+        state["spotBtc"] = round(spot_btc, 8)
+        state["avgSpotEntry"] = round(avg_spot_entry, 2)
+        state["openPerp"] = open_perp
+        state["totalFeesPaidUsd"] = round(total_fees, 4)
+        state["trades"] = trades[:30]
+
+    # Mark-to-market summary
+    cash_usd = float(state["cashUsd"])
+    spot_btc = float(state["spotBtc"])
+    spot_val = round(spot_btc * px, 2)
+    open_perp = state.get("openPerp")
+    perp_unreal = 0.0
+    perp_val = 0.0
+    if open_perp:
+        qty = float(open_perp["btcQty"])
+        entry_px = float(open_perp["entryPrice"])
+        perp_unreal = (px - entry_px) * qty if open_perp["side"] == "long" else (entry_px - px) * qty
+        perp_val = max(0.0, float(open_perp["marginUsd"]) + perp_unreal)
+
+    equity = round(cash_usd + spot_val + perp_val, 2)
+    start_cap = float(state.get("startCapitalUsd", 1000.0))
+    target_cap = float(state.get("targetCapitalUsd", 1000000.0))
+    total_ret_pct = round((equity / start_cap - 1.0) * 100.0, 2) if start_cap > 0 else 0.0
+
+    peak_eq = max(float(state.get("peakEquityUsd", start_cap)), equity)
+    cur_dd = (equity / peak_eq - 1.0) * 100.0 if peak_eq > 0 else 0.0
+    max_dd = min(float(state.get("maxDrawdownPct", 0.0)), cur_dd)
+
+    state["peakEquityUsd"] = round(peak_eq, 2)
+    state["maxDrawdownPct"] = round(max_dd, 2)
+
+    dt_start = datetime.strptime(state["startDate"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    dt_today = datetime.strptime(today_utc, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    day_num = max(1, (dt_today - dt_start).days + 1)
+
+    spot_alloc_pct = round((spot_val / equity) * 100.0, 1) if equity > 0 else 0.0
+    cash_alloc_pct = round((cash_usd / equity) * 100.0, 1) if equity > 0 else 0.0
+    perp_alloc_pct = round((perp_val / equity) * 100.0, 1) if equity > 0 else 0.0
+
+    log_prog = clamp(
+        (math.log10(max(equity, 1.0)) - math.log10(start_cap))
+        / max(0.01, math.log10(target_cap) - math.log10(start_cap))
+        * 100.0,
+        0.0,
+        100.0,
+    )
+    next_ms = next((m for m in milestones if m > equity), int(target_cap))
+
+    if open_perp:
+        next_trigger = (
+            f"Perp {open_perp['side'].upper()} active · SL ${open_perp['stop']:,.0f} / TP ${open_perp['tp1']:,.0f}"
+        )
+    else:
+        next_trigger = (
+            f"Add Spot on Iron Floor ${iron_floor_px:,.0f} · Reversal ${right_rev_px:,.0f} · MA Flip ${nearest_flip_px:,.0f}"
+        )
+
+    # Update daily snapshots (1 row per UTC date)
+    snaps = [s for s in state.get("dailySnapshots", []) if s.get("date") != today_utc]
+    snaps.append({
+        "date": today_utc,
+        "day": day_num,
+        "btcPrice": round(px, 2),
+        "equityUsd": equity,
+        "retPct": total_ret_pct,
+        "spotAllocPct": spot_alloc_pct,
+    })
+    snaps = sorted(snaps, key=lambda x: x["date"])[-365:]
+    state["dailySnapshots"] = snaps
+
+    os.makedirs(os.path.dirname(CHALLENGE_LEDGER_PATH), exist_ok=True)
+    with open(CHALLENGE_LEDGER_PATH, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2)
+
+    return {
+        "startDate": state["startDate"],
+        "dayNumber": day_num,
+        "startCapitalUsd": start_cap,
+        "targetCapitalUsd": target_cap,
+        "equityUsd": equity,
+        "totalRetPct": total_ret_pct,
+        "spotValueUsd": spot_val,
+        "spotBtc": round(spot_btc, 6),
+        "avgSpotEntry": state["avgSpotEntry"],
+        "spotAllocPct": spot_alloc_pct,
+        "cashUsd": round(cash_usd, 2),
+        "cashAllocPct": cash_alloc_pct,
+        "perpAllocPct": perp_alloc_pct,
+        "openPerp": open_perp,
+        "perpUnrealPnlUsd": round(perp_unreal, 2),
+        "peakEquityUsd": state["peakEquityUsd"],
+        "maxDrawdownPct": state["maxDrawdownPct"],
+        "totalFeesPaidUsd": round(float(state["totalFeesPaidUsd"]), 2),
+        "logProgressPct": round(log_prog, 2),
+        "milestones": milestones,
+        "nextMilestoneUsd": next_ms,
+        "nextTriggerText": next_trigger,
+        "updatedAtUtc": now_iso,
+        "trades": state["trades"][:10],
+        "dailySnapshots": snaps[-30:],
+        "githubLedgerUrl": "https://github.com/wangjianjun177-beep/ironfloor-quant/commits/main/data/challenge_ledger.json",
+    }
 
 
 if __name__ == "__main__":

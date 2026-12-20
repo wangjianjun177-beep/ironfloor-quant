@@ -16,6 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LATEST_JSON = os.path.join(ROOT, "docs", "data", "latest.json")
 CARD_OUT = os.path.join(ROOT, "docs", "cards", "daily_card.png")
 TWEET_OUT = os.path.join(ROOT, "docs", "cards", "daily_tweet.txt")
+TWEET_JSON_OUT = os.path.join(ROOT, "docs", "cards", "daily_tweet.json")
 AVATAR_OUT = os.path.join(ROOT, "assets", "brand", "ironfloor_avatar.png")
 BANNER_OUT = os.path.join(ROOT, "assets", "brand", "ironfloor_banner.png")
 
@@ -57,6 +58,140 @@ def draw_rounded(draw, xy, radius, fill, outline=None, width=1):
     draw.rounded_rectangle(xy, radius=radius, fill=fill, outline=outline, width=width)
 
 
+def select_best_tweet_angle(d):
+    """Score 5 high-engagement Crypto Twitter hooks and pick the strongest for today."""
+    px = d["market"]["price"]
+    chg = d["market"]["chg24hPct"]
+    st = d["stage"]
+    sp = d["spotPlaybook"]
+    rg = d["riskGate"]
+    fng = rg["factors"].get("fngValue")
+    fng_lbl = rg["factors"].get("fngLabel", "")
+    rg_lvl = rg["level"]
+    max_lev = rg["maxSafeLev"]
+    h4 = d["leaderboard"].get("active4h") or {}
+    val = d["valuation"]
+    ch = d.get("challenge") or {}
+
+    day_n = ch.get("dayNumber", 1)
+    eq_usd = ch.get("equityUsd", 1000.0)
+    ret_pct = ch.get("totalRetPct", 0.0)
+    spot_pct = ch.get("spotAllocPct", sp["targetPct"])
+    cash_usd = ch.get("cashUsd", 0.0)
+    fees_usd = ch.get("totalFeesPaidUsd", 0.0)
+    gh_url = ch.get(
+        "githubLedgerUrl",
+        "https://github.com/wangjianjun177-beep/ironfloor-quant/commits/main/data/challenge_ledger.json",
+    )
+    card_date = d.get("generatedAtUtc", d["dataThroughDate"])[:10]
+    trades_today = [t for t in ch.get("trades", []) if t.get("date") == card_date]
+
+    top_l = next((s for s in d["perpPlaybook"]["setups4h"] if s["side"] == "long"), None)
+    top_s = next((s for s in d["perpPlaybook"]["setups4h"] if s["side"] == "short"), None)
+
+    flip_dist = abs(sp["nearestFlip"].get("flipDistPct", 99.0))
+    floor_dist = abs((px / sp["ironFloorPx"] - 1.0) * 100.0) if sp.get("ironFloorPx") else 99.0
+
+    # Priority selector across 5 viral angles
+    if day_n == 1:
+        angle = "CHALLENGE_LAUNCH_OR_EVENT"
+        reason = "Day 1 launch of the public $1,000 -> $1,000,000 systematic BTC challenge."
+        tweet1 = (
+            f"Day 1: $1,000 -> $1,000,000 Public BTC Challenge\n\n"
+            f"Zero hindsight. Every trade GitHub-timestamped with -0.4% real fees.\n\n"
+            f"BTC ${px:,.0f} | F&G {fng} ({fng_lbl})\n"
+            f"Spot: {spot_pct:.0f}% (${ch.get('spotValueUsd', 250):,.0f})\n"
+            f"Cash: ${cash_usd:,.0f} | Iron Floor: ${sp['ironFloorPx']:,.0f}\n"
+            f"Equity: ${eq_usd:,.2f} (fee -${fees_usd:.2f})\n\n"
+            f"Live ledger in bio. (NFA) #Bitcoin #BTC"
+        )
+    elif trades_today and day_n > 1:
+        t0 = trades_today[0]
+        angle = "CHALLENGE_LAUNCH_OR_EVENT"
+        reason = f"New challenge execution today: {t0['action']} @ ${t0['price']:,.0f}."
+        tweet1 = (
+            f"Day {day_n} ($1K -> $1M BTC Challenge)\n"
+            f"NEW RULE TRADE: {t0['action']} @ ${t0['price']:,.0f}\n\n"
+            f"Size: ${t0['sizeUsd']:,.0f} | Fee: -${t0['feeUsd']:.2f}\n"
+            f"Equity: ${eq_usd:,.2f} ({ret_pct:+.2f}%)\n"
+            f"BTC ${px:,.0f} | Spot {spot_pct:.0f}% | Risk: {rg_lvl}\n\n"
+            f"Zero deleted calls. GitHub-timestamped.\n"
+            f"Live ledger in bio. (NFA) #Bitcoin #BTC"
+        )
+    elif fng is not None and (fng <= 20 or fng >= 80):
+        mood = "EXTREME FEAR" if fng <= 20 else "EXTREME GREED"
+        angle = "EXTREME_SENTIMENT"
+        reason = f"Fear & Greed hit extreme reading ({fng}, {fng_lbl})."
+        l_line = f"4H Long: ${top_l['zoneLo']:,.0f}-${top_l['zoneHi']:,.0f} (SL ${top_l['stop']:,.0f})" if top_l else f"Iron Floor: ${sp['ironFloorPx']:,.0f}"
+        tweet1 = (
+            f"Day {day_n} | $1K->$1M BTC Challenge\n"
+            f"F&G = {fng} ({mood}). Everyone panics. Math stays calm.\n\n"
+            f"BTC ${px:,.0f} ({chg:+.1f}%) | Power-Law {val['quintile']}\n"
+            f"Spot: {spot_pct:.0f}% | Cash: ${cash_usd:,.0f}\n"
+            f"{l_line}\n"
+            f"Equity: ${eq_usd:,.2f} ({ret_pct:+.2f}%)\n\n"
+            f"Live ledger in bio. (NFA) #Bitcoin #BTC"
+        )
+    elif abs(chg) >= 4.0 or rg_lvl != "NORMAL":
+        angle = "BIG_MOVE_RISK_GATE"
+        reason = f"High volatility or Risk Gate escalated ({chg:+.1f}% 24H, Risk Gate {rg_lvl})."
+        tweet1 = (
+            f"Day {day_n} | $1K->$1M BTC Challenge\n"
+            f"RISK GATE: {rg_lvl} (Max Safe Lev {max_lev}x)\n\n"
+            f"BTC ${px:,.0f} ({chg:+.1f}% 24H) | {st['code']}\n"
+            f"Iron Floor: ${sp['ironFloorPx']:,.0f} | Flip: ${sp['nearestFlip']['flipPx']:,.0f}\n"
+            f"Challenge Eq: ${eq_usd:,.2f} ({ret_pct:+.2f}%)\n\n"
+            f"Don't guess leverage. Live ledger in bio. (NFA) #Bitcoin #BTC"
+        )
+    elif flip_dist <= 4.0 or floor_dist <= 5.0:
+        angle = "TRIGGER_PROXIMITY"
+        reason = f"Price near structural inflection (MA Flip dist {flip_dist:.1f}%, Iron Floor dist {floor_dist:.1f}%)."
+        tweet1 = (
+            f"Day {day_n} | $1K->$1M BTC Challenge\n"
+            f"BTC ${px:,.0f} is right next to a major rule trigger.\n\n"
+            f"Iron Floor (3Y HVN): ${sp['ironFloorPx']:,.0f}\n"
+            f"Next MA{sp['nearestFlip']['len']} Flip: ${sp['nearestFlip']['flipPx']:,.0f} ({sp['nearestFlip']['flipDistPct']:+.1f}%)\n"
+            f"Spot: {spot_pct:.0f}% | Eq: ${eq_usd:,.2f} ({ret_pct:+.2f}%)\n\n"
+            f"Live ledger in bio. (NFA) #Bitcoin #BTC"
+        )
+    else:
+        angle = "NET_OF_FEE_TRUTH"
+        reason = "Default contrarian angle highlighting transparent -0.4% RT fee drag."
+        net_s = f"{h4['netRet']*100:+.1f}%" if h4 else "N/A"
+        drag_s = f"-{abs(h4.get('feeDrag', 0)*100):.1f}%" if h4 else "-0.4%/RT"
+        s_line = f"4H Short: ${top_s['zoneLo']:,.0f}-${top_s['zoneHi']:,.0f}" if top_s else f"Reversal: ${sp['rightReversalPx']:,.0f}"
+        tweet1 = (
+            f"Day {day_n} | $1K->$1M BTC Challenge\n"
+            f"Most signal pages hide fees. We audit -0.4%/RT daily.\n\n"
+            f"Active 4H ({h4.get('days', 0)}D): Net {net_s} (drag {drag_s})\n"
+            f"BTC ${px:,.0f} | Spot {spot_pct:.0f}% | {s_line}\n"
+            f"Challenge Eq: ${eq_usd:,.2f} ({ret_pct:+.2f}%)\n\n"
+            f"Live ledger in bio. (NFA) #Bitcoin #BTC"
+        )
+
+    # Hard cap <= 275 chars to guarantee X API acceptance
+    if len(tweet1) > 275:
+        tweet1 = tweet1[:272].rstrip() + "..."
+
+    tweet2_reply = (
+        f"Verify every trade & live level (GitHub-timestamped, -0.4% fees):\n"
+        f"Dashboard: {DASHBOARD_URL}\n"
+        f"Ledger: {gh_url}\n"
+        f"For statistical research only. Not financial advice."
+    )
+
+    return {
+        "date": card_date,
+        "dayNumber": day_n,
+        "angle": angle,
+        "angleReason": reason,
+        "tweet1": tweet1,
+        "tweet2_reply": tweet2_reply,
+        "imagePath": "docs/cards/daily_card.png",
+        "charCount": len(tweet1),
+    }
+
+
 def render_daily_card(d):
     W, H = 1200, 675
     BG = (11, 15, 23)
@@ -85,8 +220,8 @@ def render_daily_card(d):
     # Fonts
     f_brand = load_font(22, bold=True)
     f_tag = load_font(14, bold=True, mono=True)
+    f_tag_sm = load_font(13, bold=True, mono=True)
     f_price = load_font(44, bold=True, mono=True)
-    f_chg = load_font(20, bold=True, mono=True)
     f_sec = load_font(15, bold=True, mono=True)
     f_lbl = load_font(15, bold=False)
     f_val = load_font(19, bold=True, mono=True)
@@ -94,23 +229,27 @@ def render_daily_card(d):
     f_small = load_font(13, bold=False)
     f_foot = load_font(13, bold=False, mono=True)
 
+    ch = d.get("challenge") or {}
+    day_n = ch.get("dayNumber", 1)
+    eq_usd = ch.get("equityUsd", 1000.0)
+    ret_pct = ch.get("totalRetPct", 0.0)
+
     # Header bar
     draw_rounded(draw, (32, 24, W - 32, 124), 14, CARD, BORDER, 1)
-    # Brand emblem
     draw_rounded(draw, (50, 42, 96, 88), 10, (15, 42, 56), TEAL, 2)
     draw.line([(61, 74), (85, 74)], fill=TEAL, width=4)
     draw.line([(61, 63), (73, 52), (85, 63)], fill=TEXT, width=3)
 
     draw.text((112, 40), "IRONFLOOR QUANT", font=f_brand, fill=TEXT)
     card_date = d.get("generatedAtUtc", d["dataThroughDate"])[:10]
-    draw.text((112, 69), f"@IronFloorQuant · PLAYBOOK · {card_date} UTC", font=load_font(13, bold=True, mono=True), fill=MUTED)
+    draw.text((112, 69), f"@IronFloorQuant · $1K->$1M DAY {day_n} · {card_date}", font=f_tag_sm, fill=TEAL)
 
     # Live Price
     px = d["market"]["price"]
     chg = d["market"]["chg24hPct"]
     chg_col = GREEN if chg >= 0 else RED
     draw.text((545, 36), f"${px:,.0f}", font=f_price, fill=TEXT)
-    draw.text((545, 86), f"24H {chg:+.2f}%   |   OOS POWER-LAW: {d['valuation']['quintile']} ({d['valuation']['plPct']:.1f}%)", font=f_tag, fill=chg_col)
+    draw.text((545, 86), f"24H {chg:+.2f}%   |   POWER-LAW: {d['valuation']['quintile']} ({d['valuation']['plPct']:.1f}%)", font=f_tag_sm, fill=chg_col)
 
     # Risk Gate Badge (Top Right)
     rg_lvl = d["riskGate"]["level"]
@@ -120,12 +259,16 @@ def render_daily_card(d):
     draw.text((953, 48), f"RISK GATE: {rg_lvl}", font=f_tag, fill=rg_col)
     draw.text((953, 72), f"MAX SAFE LEV: {d['riskGate']['maxSafeLev']}x", font=f_val, fill=TEXT)
 
-    # Regime Banner Strip
+    # Challenge + Regime Banner Strip (dynamically spaced so zero overlap)
     st = d["stage"]
     st_col = TEAL if st["tone"] in ("value", "bull") else (AMBER if st["tone"] == "warn" else RED)
     draw_rounded(draw, (32, 138, W - 32, 180), 10, (19, 32, 48), st_col, 1)
-    draw.text((50, 150), f"{st['code']}: {st['name'].upper()}", font=f_sec, fill=st_col)
-    draw.text((435, 151), f"F&G: {d['riskGate']['factors']['fngValue']} ({d['riskGate']['factors']['fngLabel']})  |  VIX: {d['riskGate']['factors']['vix']}  |  Perp Funding: {d['market']['fundingAnnPct']:+.1f}% ann.", font=f_tag, fill=TEXT)
+    left_banner = f"DAY {day_n} | $1K->$1M CHALLENGE · EQ ${eq_usd:,.2f} ({ret_pct:+.2f}%)"
+    draw.text((50, 150), left_banner, font=f_tag, fill=st_col)
+    right_banner = f"{st['code']}  |  F&G: {d['riskGate']['factors']['fngValue']} ({d['riskGate']['factors']['fngLabel']})  |  VIX: {d['riskGate']['factors']['vix']}  |  Fund: {d['market']['fundingAnnPct']:+.1f}%"
+    rb_box = draw.textbbox((0, 0), right_banner, font=f_tag_sm)
+    rb_w = rb_box[2] - rb_box[0]
+    draw.text((W - 50 - rb_w, 151), right_banner, font=f_tag_sm, fill=TEXT)
 
     # =====================================================
     # LEFT PANEL: SPOT & PERP EXACT ACTION LEVELS
@@ -248,28 +391,22 @@ def render_daily_card(d):
     img.save(CARD_OUT, "PNG", optimize=True)
     print(f"[OK] Saved daily X card: {CARD_OUT}")
 
-    # Generate ready-to-post English tweet text
-    top_l = next((s for s in d["perpPlaybook"]["setups4h"] if s["side"] == "long"), None)
-    top_s = next((s for s in d["perpPlaybook"]["setups4h"] if s["side"] == "short"), None)
-    tweet_lines = [
-        f"BTC ${px:,.0f} ({chg:+.1f}%) | {st['code']}: {st['name']}",
-        "",
-        f"Today's IronFloor Quant Systematic Levels (NFA):",
-        f"• Spot Model Target: {sp['targetPct']}% | Iron Floor (3Y HVN): ${sp['ironFloorPx']:,.0f} | Next MA Flip: ${sp['nearestFlip']['flipPx']:,.0f}",
-    ]
-    if top_l:
-        tweet_lines.append(f"• 4H Long Zone: ${top_l['zoneLo']:,.0f}–${top_l['zoneHi']:,.0f} (Stop ${top_l['stop']:,.0f} | TP ${top_l['tp1']:,.0f} | Net R:R {top_l['netRR']}x)")
-    if top_s:
-        tweet_lines.append(f"• 4H Short Zone: ${top_s['zoneLo']:,.0f}–${top_s['zoneHi']:,.0f} (Stop ${top_s['stop']:,.0f} | TP ${top_s['tp1']:,.0f} | Net R:R {top_s['netRR']}x)")
-    tweet_lines += [
-        f"• Risk Gate: {rg_lvl} (Max Safe Lev: {d['riskGate']['maxSafeLev']}x | F&G {d['riskGate']['factors']['fngValue']})",
-        "",
-        f"Full interactive playbook + free threshold alerts: {DASHBOARD_URL}",
-        "Follow @IronFloorQuant for daily systematic BTC levels & net-of-fee ledgers.",
-        "#Bitcoin #BTC #Quant",
-    ]
+    # Generate structured tweet JSON (link-free main tweet + reply link) and human-readable txt
+    best = select_best_tweet_angle(d)
+    os.makedirs(os.path.dirname(TWEET_JSON_OUT), exist_ok=True)
+    with open(TWEET_JSON_OUT, "w", encoding="utf-8") as f:
+        json.dump(best, f, indent=2, ensure_ascii=False)
+    print(f"[OK] Saved daily tweet JSON ({best['angle']}, {best['charCount']} chars): {TWEET_JSON_OUT}")
+
+    txt_content = (
+        f"[ANGLE: {best['angle']}] {best['angleReason']}\n"
+        f"--- TWEET 1 ({best['charCount']} chars, NO LINK for max X reach) ---\n"
+        f"{best['tweet1']}\n\n"
+        f"--- OPTIONAL REPLY (put links in reply, not main tweet) ---\n"
+        f"{best['tweet2_reply']}\n"
+    )
     with open(TWEET_OUT, "w", encoding="utf-8") as f:
-        f.write("\n".join(tweet_lines) + "\n")
+        f.write(txt_content)
     print(f"[OK] Saved daily tweet copy: {TWEET_OUT}")
 
 

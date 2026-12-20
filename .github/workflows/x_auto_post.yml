@@ -1,0 +1,74 @@
+name: IronFloor Quant — Daily X Auto-Post
+
+on:
+  schedule:
+    # Daily UTC 13:10 = Beijing 21:10 (peak US morning / EU evening Crypto Twitter)
+    - cron: '10 13 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview best tweet angle without posting or emailing'
+        required: false
+        default: false
+        type: boolean
+      force:
+        description: 'Override daily deduplication guard'
+        required: false
+        default: false
+        type: boolean
+      send_fallback_email:
+        description: 'Send ready-to-post draft via Resend if X API secrets are missing'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  publish-daily-x:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch live market data & update challenge ledger
+        run: python scripts/fetch_and_calc.py
+
+      - name: Render 1200x675 X card & pick strongest daily tweet angle
+        env:
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL || 'https://ironfloor-quant.pages.dev' }}
+        run: python scripts/render_x_card.py
+
+      - name: Publish to X API v2 (or send Resend email draft fallback)
+        env:
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          X_POST_REPLY_LINK: ${{ vars.X_POST_REPLY_LINK || 'false' }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_FROM_EMAIL: ${{ secrets.ALERT_FROM_EMAIL }}
+          ALERT_TO_EMAILS: ${{ secrets.ALERT_TO_EMAILS }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL || 'https://ironfloor-quant.pages.dev' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          FORCE_POST: ${{ inputs.force || false }}
+          SEND_FALLBACK_EMAIL: ${{ inputs.send_fallback_email != false }}
+        run: python scripts/post_to_x.py
+
+      - name: Commit updated challenge ledger, card & X post state
+        run: |
+          git config user.name "IronFloor Quant Bot"
+          git config user.email "bot@ironfloorquant.local"
+          git add docs/data/latest.json docs/cards/daily_card.png docs/cards/daily_tweet.txt docs/cards/daily_tweet.json docs/rss.xml data/history_log.json data/challenge_ledger.json
+          if [ -f data/x_post_state.json ]; then git add data/x_post_state.json; fi
+          git diff --staged --quiet || git commit -m "chore: daily X publish state & challenge update $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push

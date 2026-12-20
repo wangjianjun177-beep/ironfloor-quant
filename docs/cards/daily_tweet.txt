@@ -1,11 +1,18 @@
-BTC $46,388 (-1.2%) | STAGE 2: Macro Value / Iron Floor Zone
+[ANGLE: CHALLENGE_LAUNCH_OR_EVENT] Day 1 launch of the public $1,000 -> $1,000,000 systematic BTC challenge.
+--- TWEET 1 (275 chars, NO LINK for max X reach) ---
+Day 1: $1,000 -> $1,000,000 Public BTC Challenge
 
-Today's IronFloor Quant Systematic Levels (NFA):
-• Spot Model Target: 25% | Iron Floor (3Y HVN): $42,550 | Next MA Flip: $72,666
-• 4H Long Zone: $48,720–$48,946 (Stop $47,591 | TP $50,618 | Net R:R 1.11x)
-• 4H Short Zone: $42,150–$42,376 (Stop $43,505 | TP $40,479 | Net R:R 1.14x)
-• Risk Gate: NORMAL (Max Safe Lev: 12x | F&G 13)
+Zero hindsight. Every trade GitHub-timestamped with -0.4% real fees.
 
-Full interactive playbook + free threshold alerts: https://ironfloor-quant.pages.dev
-Follow @IronFloorQuant for daily systematic BTC levels & net-of-fee ledgers.
-#Bitcoin #BTC #Quant
+BTC $46,531 | F&G 13 (Extreme Fear)
+Spot: 25% ($250)
+Cash: $750 | Iron Floor: $42,550
+Equity: $999.50 (fee -$0.50)
+
+Live ledger in bio. (NFA) #Bitcoin #BTC
+
+--- OPTIONAL REPLY (put links in reply, not main tweet) ---
+Verify every trade & live level (GitHub-timestamped, -0.4% fees):
+Dashboard: https://ironfloor-quant.pages.dev
+Ledger: https://github.com/wangjianjun177-beep/ironfloor-quant/commits/main/data/challenge_ledger.json
+For statistical research only. Not financial advice.

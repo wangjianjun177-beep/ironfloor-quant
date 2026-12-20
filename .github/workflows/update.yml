@@ -53,7 +53,7 @@ jobs:
         run: |
           git config user.name "IronFloor Quant Bot"
           git config user.email "bot@ironfloorquant.local"
-          git add docs/data/latest.json docs/cards/daily_card.png docs/cards/daily_tweet.txt docs/rss.xml data/history_log.json data/alert_state.json
+          git add docs/data/latest.json docs/cards/daily_card.png docs/cards/daily_tweet.txt docs/cards/daily_tweet.json docs/rss.xml data/history_log.json data/alert_state.json data/challenge_ledger.json
           git diff --staged --quiet || git commit -m "chore: auto-update BTC systematic playbook $(date -u +'%Y-%m-%d %H:%M UTC')"
           git push
 
