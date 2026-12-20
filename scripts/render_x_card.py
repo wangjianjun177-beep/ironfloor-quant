@@ -93,15 +93,33 @@ def select_best_tweet_angle(d):
     floor_dist = abs((px / sp["ironFloorPx"] - 1.0) * 100.0) if sp.get("ironFloorPx") else 99.0
 
     # Priority selector across 5 viral angles
-    if day_n == 1:
+    exp_x = ch.get("effectiveExposureX", round(spot_pct / 100.0, 2))
+    exp_dir = "LONG" if exp_x > 0.02 else ("SHORT" if exp_x < -0.02 else "FLAT")
+    op = ch.get("openPerp")
+    pos_line = (
+        f"Live {op['side'].upper()} {op['leverage']:.0f}x: SL ${op['stop']:,.0f} | TP ${op['tp1']:,.0f}"
+        if op
+        else f"Iron Floor: ${sp['ironFloorPx']:,.0f} | Flip: ${sp['nearestFlip']['flipPx']:,.0f}"
+    )
+
+    if day_n == 1 and op:
+        angle = "CHALLENGE_LAUNCH_OR_EVENT"
+        reason = "Day 1 High-Convexity Sprint launch with active leveraged swing position."
+        tweet1 = (
+            f"Day 1: $1K -> $1M BTC Sprint ({exp_x:.2f}x {exp_dir})\n\n"
+            f"Spot {spot_pct:.0f}% + {op['leverage']:.0f}x {op['side'].upper()} @ ${op['entryPrice']:,.0f}\n"
+            f"SL ${op['stop']:,.0f} | TP ${op['tp1']:,.0f} | Liq ${op['liqPrice']:,.0f}\n"
+            f"F&G {fng} | Q1 | Eq ${eq_usd:,.2f} (fee -${fees_usd:.2f})\n\n"
+            f"GitHub-timestamped. Live ledger in bio. (NFA) #BTC"
+        )
+    elif day_n == 1:
         angle = "CHALLENGE_LAUNCH_OR_EVENT"
         reason = "Day 1 launch of the public $1,000 -> $1,000,000 systematic BTC challenge."
         tweet1 = (
             f"Day 1: $1,000 -> $1,000,000 Public BTC Challenge\n\n"
             f"Zero hindsight. Every trade GitHub-timestamped with -0.4% real fees.\n\n"
             f"BTC ${px:,.0f} | F&G {fng} ({fng_lbl})\n"
-            f"Spot: {spot_pct:.0f}% (${ch.get('spotValueUsd', 250):,.0f})\n"
-            f"Cash: ${cash_usd:,.0f} | Iron Floor: ${sp['ironFloorPx']:,.0f}\n"
+            f"Spot: {spot_pct:.0f}% | Exposure: {exp_x:.2f}x {exp_dir}\n"
             f"Equity: ${eq_usd:,.2f} (fee -${fees_usd:.2f})\n\n"
             f"Live ledger in bio. (NFA) #Bitcoin #BTC"
         )
@@ -110,25 +128,22 @@ def select_best_tweet_angle(d):
         angle = "CHALLENGE_LAUNCH_OR_EVENT"
         reason = f"New challenge execution today: {t0['action']} @ ${t0['price']:,.0f}."
         tweet1 = (
-            f"Day {day_n} ($1K -> $1M BTC Challenge)\n"
-            f"NEW RULE TRADE: {t0['action']} @ ${t0['price']:,.0f}\n\n"
+            f"Day {day_n} ($1K -> $1M Sprint · {exp_x:.2f}x {exp_dir})\n"
+            f"NEW TRADE: {t0['action']} @ ${t0['price']:,.0f}\n\n"
             f"Size: ${t0['sizeUsd']:,.0f} | Fee: -${t0['feeUsd']:.2f}\n"
-            f"Equity: ${eq_usd:,.2f} ({ret_pct:+.2f}%)\n"
-            f"BTC ${px:,.0f} | Spot {spot_pct:.0f}% | Risk: {rg_lvl}\n\n"
-            f"Zero deleted calls. GitHub-timestamped.\n"
-            f"Live ledger in bio. (NFA) #Bitcoin #BTC"
+            f"Eq: ${eq_usd:,.2f} ({ret_pct:+.2f}%) | BTC ${px:,.0f}\n"
+            f"{pos_line}\n\n"
+            f"GitHub-timestamped. Live ledger in bio. (NFA) #BTC"
         )
     elif fng is not None and (fng <= 20 or fng >= 80):
         mood = "EXTREME FEAR" if fng <= 20 else "EXTREME GREED"
         angle = "EXTREME_SENTIMENT"
         reason = f"Fear & Greed hit extreme reading ({fng}, {fng_lbl})."
-        l_line = f"4H Long: ${top_l['zoneLo']:,.0f}-${top_l['zoneHi']:,.0f} (SL ${top_l['stop']:,.0f})" if top_l else f"Iron Floor: ${sp['ironFloorPx']:,.0f}"
         tweet1 = (
-            f"Day {day_n} | $1K->$1M BTC Challenge\n"
-            f"F&G = {fng} ({mood}). Everyone panics. Math stays calm.\n\n"
+            f"Day {day_n} | $1K->$1M Sprint ({exp_x:.2f}x {exp_dir})\n"
+            f"F&G = {fng} ({mood}). Panic outside. Rules inside.\n\n"
             f"BTC ${px:,.0f} ({chg:+.1f}%) | Power-Law {val['quintile']}\n"
-            f"Spot: {spot_pct:.0f}% | Cash: ${cash_usd:,.0f}\n"
-            f"{l_line}\n"
+            f"{pos_line}\n"
             f"Equity: ${eq_usd:,.2f} ({ret_pct:+.2f}%)\n\n"
             f"Live ledger in bio. (NFA) #Bitcoin #BTC"
         )
@@ -233,6 +248,8 @@ def render_daily_card(d):
     day_n = ch.get("dayNumber", 1)
     eq_usd = ch.get("equityUsd", 1000.0)
     ret_pct = ch.get("totalRetPct", 0.0)
+    exp_x = ch.get("effectiveExposureX", 0.6)
+    exp_dir = "LONG" if exp_x > 0.02 else ("SHORT" if exp_x < -0.02 else "FLAT")
 
     # Header bar
     draw_rounded(draw, (32, 24, W - 32, 124), 14, CARD, BORDER, 1)
@@ -242,7 +259,7 @@ def render_daily_card(d):
 
     draw.text((112, 40), "IRONFLOOR QUANT", font=f_brand, fill=TEXT)
     card_date = d.get("generatedAtUtc", d["dataThroughDate"])[:10]
-    draw.text((112, 69), f"@IronFloorQuant · $1K->$1M DAY {day_n} · {card_date}", font=f_tag_sm, fill=TEAL)
+    draw.text((112, 69), f"@IronFloorQuant · SPRINT DAY {day_n} ({exp_x:.2f}x) · {card_date}", font=f_tag_sm, fill=TEAL)
 
     # Live Price
     px = d["market"]["price"]
@@ -263,9 +280,9 @@ def render_daily_card(d):
     st = d["stage"]
     st_col = TEAL if st["tone"] in ("value", "bull") else (AMBER if st["tone"] == "warn" else RED)
     draw_rounded(draw, (32, 138, W - 32, 180), 10, (19, 32, 48), st_col, 1)
-    left_banner = f"DAY {day_n} | $1K->$1M CHALLENGE · EQ ${eq_usd:,.2f} ({ret_pct:+.2f}%)"
+    left_banner = f"DAY {day_n} | $1K->$1M SPRINT · EQ ${eq_usd:,.2f} ({ret_pct:+.2f}%) · {exp_x:.2f}x {exp_dir}"
     draw.text((50, 150), left_banner, font=f_tag, fill=st_col)
-    right_banner = f"{st['code']}  |  F&G: {d['riskGate']['factors']['fngValue']} ({d['riskGate']['factors']['fngLabel']})  |  VIX: {d['riskGate']['factors']['vix']}  |  Fund: {d['market']['fundingAnnPct']:+.1f}%"
+    right_banner = f"{st['code']}  |  F&G: {d['riskGate']['factors']['fngValue']}  |  VIX: {d['riskGate']['factors']['vix']}  |  Fund: {d['market']['fundingAnnPct']:+.1f}%"
     rb_box = draw.textbbox((0, 0), right_banner, font=f_tag_sm)
     rb_w = rb_box[2] - rb_box[0]
     draw.text((W - 50 - rb_w, 151), right_banner, font=f_tag_sm, fill=TEXT)

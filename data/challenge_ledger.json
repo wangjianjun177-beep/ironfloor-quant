@@ -1,4 +1,5 @@
 {
+  "engineVersion": "AGGRESSIVE_SPRINT_V2",
   "startDate": "2026-12-20",
   "startCapitalUsd": 1000.0,
   "targetCapitalUsd": 1000000.0,
@@ -10,35 +11,62 @@
     250000,
     1000000
   ],
-  "cashUsd": 749.5,
-  "spotBtc": 0.00537274,
-  "avgSpotEntry": 46531.2,
-  "openPerp": null,
-  "totalFeesPaidUsd": 0.5,
+  "cashUsd": 197.6,
+  "spotBtc": 0.01289042,
+  "avgSpotEntry": 46546.2,
+  "openPerp": {
+    "side": "long",
+    "name": "Q1 Extreme-Fear Swing (3x)",
+    "entryPrice": 46546.2,
+    "stop": 40848.0,
+    "tp1": 51201.0,
+    "liqPrice": 32582.0,
+    "leverage": 3.0,
+    "marginUsd": 200.0,
+    "notionalUsd": 600.0,
+    "btcQty": 0.01289,
+    "entryFeeUsd": 1.2,
+    "openedDate": "2026-12-20",
+    "beMoved": false
+  },
+  "totalFeesPaidUsd": 2.4,
   "peakEquityUsd": 1000.0,
-  "maxDrawdownPct": -0.06,
+  "maxDrawdownPct": -0.24,
   "trades": [
     {
       "date": "2026-12-20",
-      "timeUtc": "2026-12-20T08:07:41Z",
+      "timeUtc": "2026-12-20T09:05:06Z",
+      "action": "PERP LONG (3x)",
+      "side": "long",
+      "price": 46546.2,
+      "sizeUsd": 600.0,
+      "btcQty": 0.01289,
+      "feeUsd": 1.2,
+      "pnlUsd": null,
+      "note": "Q1 Extreme-Fear Swing (3x) | SL $40,848 \u00b7 TP $51,201"
+    },
+    {
+      "date": "2026-12-20",
+      "timeUtc": "2026-12-20T09:05:06Z",
       "action": "SPOT BUY",
       "side": "spot",
-      "price": 46531.2,
-      "sizeUsd": 250.0,
-      "btcQty": 0.005373,
-      "feeUsd": 0.5,
+      "price": 46546.2,
+      "sizeUsd": 600.0,
+      "btcQty": 0.01289,
+      "feeUsd": 1.2,
       "pnlUsd": null,
-      "note": "Day 1 initial 25% Spot core allocation (Iron Floor $42,550)"
+      "note": "Sprint V2 Day 1: 60% Spot core (Iron Floor $42,550)"
     }
   ],
   "dailySnapshots": [
     {
       "date": "2026-12-20",
       "day": 1,
-      "btcPrice": 46520.5,
-      "equityUsd": 999.44,
-      "retPct": -0.06,
-      "spotAllocPct": 25.0
+      "btcPrice": 46546.2,
+      "equityUsd": 997.6,
+      "retPct": -0.24,
+      "spotAllocPct": 60.1,
+      "exposureX": 1.2
     }
   ]
 }

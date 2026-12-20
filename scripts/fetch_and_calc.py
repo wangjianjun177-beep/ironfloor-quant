@@ -1733,6 +1733,13 @@ def run():
         right_rev_px=bot_fit["vp"]["vpRightBuy"],
         nearest_flip_px=nearest_flip["flipPx"],
         today_utc=today_utc,
+        in_bottom_zone=bot_fit["inBottomZone"],
+        fng_value=macro["fngValue"],
+        quintile=payload["valuation"]["quintile"],
+        stage_idx=stage["idx"],
+        fire_gun1=fire_gun1,
+        fire_long=fire_long,
+        fire_short=fire_short,
     )
     payload["challenge"] = challenge_state
 
@@ -1786,14 +1793,168 @@ def update_challenge_ledger(
     right_rev_px,
     nearest_flip_px,
     today_utc,
+    in_bottom_zone=False,
+    fng_value=None,
+    quintile="Q3",
+    stage_idx=2,
+    fire_gun1=False,
+    fire_long=False,
+    fire_short=False,
 ):
-    """Deterministic, auditable $1,000 -> $1,000,000 Public Systematic BTC Challenge (paper ledger)."""
+    """High-Convexity Sprint V2: $1,000 -> $1,000,000 Public Systematic BTC Challenge."""
+    ENGINE_VER = "AGGRESSIVE_SPRINT_V2"
     milestones = [1000, 2500, 10000, 50000, 250000, 1000000]
     spot_fee_rate = 0.002  # 0.20% one-way Spot fee + slippage
     perp_side_fee = 0.002  # 0.20% per side (0.40% RT) Perp fee + slippage
     start_cap = 1000.0
     target_cap = 1000000.0
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def phase_params(eq_val):
+        if eq_val < 10000.0:
+            return 1, "PHASE 1 · HIGH-CONVEXITY SPRINT", 0.25, 0.05, 8.0
+        if eq_val < 100000.0:
+            return 2, "PHASE 2 · CYCLE COMPOUNDING", 0.15, 0.03, 6.0
+        return 3, "PHASE 3 · INSTITUTIONAL SCALE", 0.10, 0.02, 4.0
+
+    def eff_spot_target(eq_val):
+        if eq_val < 10000.0 and in_bottom_zone and quintile == "Q1":
+            if px <= iron_floor_px:
+                return max(75, spot_target_pct)
+            return max(60, spot_target_pct)
+        return spot_target_pct
+
+    def est_liq_price(side, entry_px, lev):
+        lev = max(1.0, float(lev))
+        dist = 0.90 / lev  # ~90% margin buffer before isolated liquidation
+        if side == "long":
+            return round(max(1.0, entry_px * (1.0 - dist)), 0)
+        return round(entry_px * (1.0 + dist), 0)
+
+    def maybe_open_perp(eq_val, cash_val, open_pos, trades_list, total_fees_val):
+        if open_pos or risk_level == "CIRCUIT BREAKER" or eq_val <= 25.0:
+            return open_pos, cash_val, total_fees_val
+
+        p_num, _, max_margin_pct, risk_pct, phase_lev_cap = phase_params(eq_val)
+        caution_mult = 0.5 if risk_level == "CAUTION" else 1.0
+        eff_max_lev = max(1.0, min(float(max_lev), phase_lev_cap) * caution_mult)
+
+        chosen = None
+        # 1) Stage 3 Bull Breakout (8x 2-Gun Long)
+        if fire_long or fire_gun1:
+            lev = min(eff_max_lev, 8.0 if fire_long else 5.0)
+            stop_px = round(px * 0.93, 0)
+            tp_px = round(px * 1.28, 0)
+            chosen = {
+                "side": "long",
+                "name": "Stage 3 Bull Breakout (2-Gun)" if fire_long else "Stage 3 Ignition (Gun 1)",
+                "lev": lev,
+                "stop": stop_px,
+                "tp1": tp_px,
+                "marginPct": max_margin_pct,
+                "riskPct": risk_pct,
+            }
+        # 2) Stage 1 Bear Breakdown (4x Bear Short, forbidden in Macro Value Zone)
+        elif fire_short and not in_bottom_zone:
+            lev = min(eff_max_lev, 4.0)
+            stop_px = round(px * 1.10, 0)
+            tp_px = round(px * 0.78, 0)
+            chosen = {
+                "side": "short",
+                "name": "Stage 1 Bear Breakdown (4x)",
+                "lev": lev,
+                "stop": stop_px,
+                "tp1": tp_px,
+                "marginPct": max_margin_pct,
+                "riskPct": risk_pct,
+            }
+        # 3) Phase 1 Q1 Extreme-Fear Macro Swing Long (3x)
+        elif p_num == 1 and in_bottom_zone and (fng_value is not None and fng_value <= 20) and quintile == "Q1" and risk_level == "NORMAL":
+            lev = min(eff_max_lev, 3.0)
+            stop_px = round(min(iron_floor_px * 0.96, px * 0.91), 0)
+            tp_px = round(max(right_rev_px, px * 1.10), 0)
+            chosen = {
+                "side": "long",
+                "name": "Q1 Extreme-Fear Swing (3x)",
+                "lev": lev,
+                "stop": stop_px,
+                "tp1": tp_px,
+                "marginPct": 0.20,
+                "riskPct": 0.06,
+            }
+        # 4) 4H Structural Sniper (within +/-1% of top 4H zone)
+        elif setups_4h:
+            top_s = setups_4h[0]
+            z_lo, z_hi = float(top_s["zoneLo"]) * 0.99, float(top_s["zoneHi"]) * 1.01
+            if z_lo <= px <= z_hi:
+                lev = min(eff_max_lev, float(top_s.get("safeLev", eff_max_lev)))
+                chosen = {
+                    "side": top_s["side"],
+                    "name": top_s["name"],
+                    "lev": lev,
+                    "stop": round(float(top_s["stop"]), 0),
+                    "tp1": round(float(top_s["tp1"]), 0),
+                    "marginPct": min(max_margin_pct, 0.15),
+                    "riskPct": min(risk_pct, 0.03),
+                }
+
+        if not chosen:
+            return open_pos, cash_val, total_fees_val
+
+        stop_pct = abs(px - chosen["stop"]) / px if px > 0 else 0.0
+        if stop_pct <= 0.005:
+            return open_pos, cash_val, total_fees_val
+
+        lev = max(1.0, chosen["lev"])
+        risk_budget = eq_val * chosen["riskPct"]
+        notional_by_risk = risk_budget / (stop_pct + 0.004)
+        # Keep >= 95% of free cash available for margin+fee
+        max_margin = min(eq_val * chosen["marginPct"], cash_val / (1.0 + lev * perp_side_fee) * 0.98)
+        notional = min(notional_by_risk, max_margin * lev)
+        # In Phase 1 Q1 Extreme-Fear Swing, enforce at least ~20% margin when cash allows
+        if chosen["name"] == "Q1 Extreme-Fear Swing (3x)" and cash_val >= 205.0:
+            notional = min(eq_val * 0.20 * lev, max_margin * lev)
+
+        if notional < 25.0:
+            return open_pos, cash_val, total_fees_val
+
+        margin = notional / lev
+        entry_fee = notional * perp_side_fee
+        if cash_val < (margin + entry_fee):
+            return open_pos, cash_val, total_fees_val
+
+        qty = notional / px
+        cash_val -= (margin + entry_fee)
+        total_fees_val += entry_fee
+        liq_px = est_liq_price(chosen["side"], px, lev)
+        open_pos = {
+            "side": chosen["side"],
+            "name": chosen["name"],
+            "entryPrice": round(px, 2),
+            "stop": float(chosen["stop"]),
+            "tp1": float(chosen["tp1"]),
+            "liqPrice": liq_px,
+            "leverage": round(lev, 1),
+            "marginUsd": round(margin, 2),
+            "notionalUsd": round(notional, 2),
+            "btcQty": round(qty, 6),
+            "entryFeeUsd": round(entry_fee, 4),
+            "openedDate": today_utc,
+            "beMoved": False,
+        }
+        trades_list.insert(0, {
+            "date": today_utc,
+            "timeUtc": now_iso,
+            "action": f"PERP {chosen['side'].upper()} ({lev:.0f}x)",
+            "side": chosen["side"],
+            "price": round(px, 2),
+            "sizeUsd": round(notional, 2),
+            "btcQty": round(qty, 6),
+            "feeUsd": round(entry_fee, 2),
+            "pnlUsd": None,
+            "note": f"{chosen['name']} | SL ${chosen['stop']:,.0f} · TP ${chosen['tp1']:,.0f}",
+        })
+        return open_pos, cash_val, total_fees_val
 
     state = None
     if os.path.exists(CHALLENGE_LEDGER_PATH):
@@ -1803,12 +1964,14 @@ def update_challenge_ledger(
         except Exception:
             state = None
 
-    if not state or not isinstance(state, dict) or not state.get("startDate"):
-        start_date = today_utc
-        buy_notional = round(start_cap * (spot_target_pct / 100.0), 4)
-        fee = round(buy_notional * spot_fee_rate, 4)
+    if not state or not isinstance(state, dict) or state.get("engineVersion") != ENGINE_VER:
+        start_date = "2026-12-20"
+        target_pct = eff_spot_target(start_cap)
+        buy_notional = round(start_cap * (target_pct / 100.0), 4)
+        spot_fee = round(buy_notional * spot_fee_rate, 4)
         spot_btc = buy_notional / px if px > 0 else 0.0
-        cash_usd = round(start_cap - buy_notional - fee, 4)
+        cash_usd = round(start_cap - buy_notional - spot_fee, 4)
+        total_fees = spot_fee
         trades = []
         if buy_notional > 0:
             trades.append({
@@ -1819,20 +1982,22 @@ def update_challenge_ledger(
                 "price": round(px, 2),
                 "sizeUsd": round(buy_notional, 2),
                 "btcQty": round(spot_btc, 6),
-                "feeUsd": round(fee, 2),
+                "feeUsd": round(spot_fee, 2),
                 "pnlUsd": None,
-                "note": f"Day 1 initial {spot_target_pct}% Spot core allocation (Iron Floor ${iron_floor_px:,.0f})",
+                "note": f"Sprint V2 Day 1: {target_pct}% Spot core (Iron Floor ${iron_floor_px:,.0f})",
             })
+        open_perp, cash_usd, total_fees = maybe_open_perp(start_cap, cash_usd, None, trades, total_fees)
         state = {
+            "engineVersion": ENGINE_VER,
             "startDate": start_date,
             "startCapitalUsd": start_cap,
             "targetCapitalUsd": target_cap,
             "milestones": milestones,
-            "cashUsd": cash_usd,
-            "spotBtc": spot_btc,
+            "cashUsd": round(cash_usd, 4),
+            "spotBtc": round(spot_btc, 8),
             "avgSpotEntry": round(px, 2) if spot_btc > 0 else 0.0,
-            "openPerp": None,
-            "totalFeesPaidUsd": round(fee, 4),
+            "openPerp": open_perp,
+            "totalFeesPaidUsd": round(total_fees, 4),
             "peakEquityUsd": start_cap,
             "maxDrawdownPct": 0.0,
             "trades": trades,
@@ -1846,18 +2011,25 @@ def update_challenge_ledger(
         open_perp = state.get("openPerp")
         trades = state.get("trades", [])
 
-        # 1) Manage open paper-trade Perp satellite position (SL / TP1)
+        # 1) Manage open paper-trade Perp position (BE move at +12% leveraged ROI, close on SL / TP1)
         if open_perp:
             side = open_perp["side"]
+            entry_px = float(open_perp["entryPrice"])
+            qty = float(open_perp["btcQty"])
+            margin = float(open_perp["marginUsd"])
+            lev = max(1.0, float(open_perp.get("leverage", 1.0)))
+            gross_pnl = (px - entry_px) * qty if side == "long" else (entry_px - px) * qty
+            roi_pct = (gross_pnl / margin * 100.0) if margin > 0 else 0.0
+
+            if not open_perp.get("beMoved") and roi_pct >= 12.0:
+                open_perp["stop"] = round(entry_px * (1.004 if side == "long" else 0.996), 0)
+                open_perp["beMoved"] = True
+
             stop_px = float(open_perp["stop"])
             tp_px = float(open_perp["tp1"])
             hit_stop = (px <= stop_px) if side == "long" else (px >= stop_px)
             hit_tp = (px >= tp_px) if side == "long" else (px <= tp_px)
             if hit_stop or hit_tp:
-                qty = float(open_perp["btcQty"])
-                entry_px = float(open_perp["entryPrice"])
-                margin = float(open_perp["marginUsd"])
-                gross_pnl = (px - entry_px) * qty if side == "long" else (entry_px - px) * qty
                 exit_notional = qty * px
                 exit_fee = exit_notional * perp_side_fee
                 net_pnl = gross_pnl - exit_fee - float(open_perp.get("entryFeeUsd", 0.0))
@@ -1873,7 +2045,7 @@ def update_challenge_ledger(
                     "btcQty": round(qty, 6),
                     "feeUsd": round(exit_fee, 2),
                     "pnlUsd": round(net_pnl, 2),
-                    "note": f"4H satellite closed at {'TP1' if hit_tp else 'Hard Stop'} (entry ${entry_px:,.0f})",
+                    "note": f"{open_perp.get('name', 'Perp')} closed @ {'TP1' if hit_tp else 'Stop'} (entry ${entry_px:,.0f})",
                 })
                 open_perp = None
 
@@ -1888,9 +2060,10 @@ def update_challenge_ledger(
         eq_now = max(0.0, cash_usd + spot_val + perp_eq)
         cur_spot_pct = (spot_val / eq_now * 100.0) if eq_now > 0 else 0.0
 
-        # 2) Rebalance Spot Core only when drift >= 5% (avoid fee churn)
-        if eq_now > 0 and abs(spot_target_pct - cur_spot_pct) >= 5.0:
-            target_spot_val = eq_now * (spot_target_pct / 100.0)
+        # 2) Rebalance Spot Core only when drift >= 5%
+        target_pct = eff_spot_target(eq_now)
+        if eq_now > 0 and abs(target_pct - cur_spot_pct) >= 5.0:
+            target_spot_val = eq_now * (target_pct / 100.0)
             diff_usd = target_spot_val - spot_val
             if diff_usd > 10.0 and cash_usd > 10.0:
                 buy_usd = min(diff_usd, cash_usd / (1.0 + spot_fee_rate))
@@ -1911,7 +2084,7 @@ def update_challenge_ledger(
                     "btcQty": round(add_btc, 6),
                     "feeUsd": round(fee, 2),
                     "pnlUsd": None,
-                    "note": f"Rebalanced Spot {cur_spot_pct:.0f}% → {spot_target_pct}%",
+                    "note": f"Rebalanced Spot {cur_spot_pct:.0f}% → {target_pct}%",
                 })
             elif diff_usd < -10.0 and spot_btc > 0:
                 sell_btc = min(spot_btc, abs(diff_usd) / px)
@@ -1931,54 +2104,11 @@ def update_challenge_ledger(
                     "btcQty": round(sell_btc, 6),
                     "feeUsd": round(fee, 2),
                     "pnlUsd": round(realized, 2),
-                    "note": f"Rebalanced Spot {cur_spot_pct:.0f}% → {spot_target_pct}%",
+                    "note": f"Rebalanced Spot {cur_spot_pct:.0f}% → {target_pct}%",
                 })
 
-        # 3) Open at most 1 paper-trade Perp Satellite position if live price is inside top 4H setup zone
-        if not open_perp and risk_level != "CIRCUIT BREAKER" and setups_4h:
-            top_s = setups_4h[0]
-            z_lo, z_hi = float(top_s["zoneLo"]), float(top_s["zoneHi"])
-            stop_px = float(top_s["stop"])
-            tp_px = float(top_s["tp1"])
-            stop_pct = abs(px - stop_px) / px if px > 0 else 0.0
-            if z_lo <= px <= z_hi and stop_pct > 0.005:
-                risk_budget = eq_now * 0.02
-                notional_by_risk = risk_budget / (stop_pct + 0.004)
-                lev = max(1.0, min(float(max_lev), float(top_s.get("safeLev", max_lev))))
-                max_margin = min(eq_now * 0.10, cash_usd * 0.50)
-                notional = min(notional_by_risk, max_margin * lev)
-                if notional >= 25.0:
-                    margin = notional / lev
-                    entry_fee = notional * perp_side_fee
-                    if cash_usd >= (margin + entry_fee):
-                        qty = notional / px
-                        cash_usd -= (margin + entry_fee)
-                        total_fees += entry_fee
-                        open_perp = {
-                            "side": top_s["side"],
-                            "name": top_s["name"],
-                            "entryPrice": round(px, 2),
-                            "stop": round(stop_px, 2),
-                            "tp1": round(tp_px, 2),
-                            "leverage": round(lev, 1),
-                            "marginUsd": round(margin, 2),
-                            "notionalUsd": round(notional, 2),
-                            "btcQty": round(qty, 6),
-                            "entryFeeUsd": round(entry_fee, 4),
-                            "openedDate": today_utc,
-                        }
-                        trades.insert(0, {
-                            "date": today_utc,
-                            "timeUtc": now_iso,
-                            "action": f"PERP {top_s['side'].upper()} ({lev:.0f}x)",
-                            "side": top_s["side"],
-                            "price": round(px, 2),
-                            "sizeUsd": round(notional, 2),
-                            "btcQty": round(qty, 6),
-                            "feeUsd": round(entry_fee, 2),
-                            "pnlUsd": None,
-                            "note": f"{top_s['name']} | SL ${stop_px:,.0f} · TP ${tp_px:,.0f}",
-                        })
+        # 3) Try opening Active Leveraged Sleeve if flat
+        open_perp, cash_usd, total_fees = maybe_open_perp(eq_now, cash_usd, open_perp, trades, total_fees)
 
         state["cashUsd"] = round(cash_usd, 4)
         state["spotBtc"] = round(spot_btc, 8)
@@ -1993,17 +2123,30 @@ def update_challenge_ledger(
     spot_val = round(spot_btc * px, 2)
     open_perp = state.get("openPerp")
     perp_unreal = 0.0
+    perp_unreal_pct = 0.0
     perp_val = 0.0
+    perp_notional_signed = 0.0
+    enriched_perp = None
     if open_perp:
         qty = float(open_perp["btcQty"])
         entry_px = float(open_perp["entryPrice"])
+        margin = float(open_perp["marginUsd"])
         perp_unreal = (px - entry_px) * qty if open_perp["side"] == "long" else (entry_px - px) * qty
-        perp_val = max(0.0, float(open_perp["marginUsd"]) + perp_unreal)
+        perp_unreal_pct = (perp_unreal / margin * 100.0) if margin > 0 else 0.0
+        perp_val = max(0.0, margin + perp_unreal)
+        sign = 1.0 if open_perp["side"] == "long" else -1.0
+        perp_notional_signed = sign * qty * px
+        enriched_perp = dict(open_perp)
+        enriched_perp["unrealPnlUsd"] = round(perp_unreal, 2)
+        enriched_perp["unrealPnlPct"] = round(perp_unreal_pct, 2)
+        enriched_perp["markPrice"] = round(px, 2)
+        enriched_perp["liqPrice"] = open_perp.get("liqPrice") or est_liq_price(open_perp["side"], entry_px, open_perp.get("leverage", 1.0))
 
     equity = round(cash_usd + spot_val + perp_val, 2)
     start_cap = float(state.get("startCapitalUsd", 1000.0))
     target_cap = float(state.get("targetCapitalUsd", 1000000.0))
     total_ret_pct = round((equity / start_cap - 1.0) * 100.0, 2) if start_cap > 0 else 0.0
+    eff_exposure_x = round((spot_val + perp_notional_signed) / equity, 2) if equity > 0 else 0.0
 
     peak_eq = max(float(state.get("peakEquityUsd", start_cap)), equity)
     cur_dd = (equity / peak_eq - 1.0) * 100.0 if peak_eq > 0 else 0.0
@@ -2016,6 +2159,7 @@ def update_challenge_ledger(
     dt_today = datetime.strptime(today_utc, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     day_num = max(1, (dt_today - dt_start).days + 1)
 
+    p_num, p_label, _, _, _ = phase_params(equity)
     spot_alloc_pct = round((spot_val / equity) * 100.0, 1) if equity > 0 else 0.0
     cash_alloc_pct = round((cash_usd / equity) * 100.0, 1) if equity > 0 else 0.0
     perp_alloc_pct = round((perp_val / equity) * 100.0, 1) if equity > 0 else 0.0
@@ -2027,18 +2171,17 @@ def update_challenge_ledger(
         0.0,
         100.0,
     )
-    next_ms = next((m for m in milestones if m > equity), int(target_cap))
+    next_ms = next((m for m in milestones if m > max(equity, start_cap)), int(target_cap))
 
-    if open_perp:
+    if enriched_perp:
         next_trigger = (
-            f"Perp {open_perp['side'].upper()} active · SL ${open_perp['stop']:,.0f} / TP ${open_perp['tp1']:,.0f}"
+            f"SL ${enriched_perp['stop']:,.0f} · TP ${enriched_perp['tp1']:,.0f} · Liq ${enriched_perp['liqPrice']:,.0f}"
         )
     else:
         next_trigger = (
-            f"Add Spot on Iron Floor ${iron_floor_px:,.0f} · Reversal ${right_rev_px:,.0f} · MA Flip ${nearest_flip_px:,.0f}"
+            f"Floor ${iron_floor_px:,.0f} · Rev ${right_rev_px:,.0f} · Flip ${nearest_flip_px:,.0f}"
         )
 
-    # Update daily snapshots (1 row per UTC date)
     snaps = [s for s in state.get("dailySnapshots", []) if s.get("date") != today_utc]
     snaps.append({
         "date": today_utc,
@@ -2047,6 +2190,7 @@ def update_challenge_ledger(
         "equityUsd": equity,
         "retPct": total_ret_pct,
         "spotAllocPct": spot_alloc_pct,
+        "exposureX": eff_exposure_x,
     })
     snaps = sorted(snaps, key=lambda x: x["date"])[-365:]
     state["dailySnapshots"] = snaps
@@ -2056,12 +2200,16 @@ def update_challenge_ledger(
         json.dump(state, f, indent=2)
 
     return {
+        "engineVersion": ENGINE_VER,
         "startDate": state["startDate"],
         "dayNumber": day_num,
+        "phaseNum": p_num,
+        "phaseLabel": p_label,
         "startCapitalUsd": start_cap,
         "targetCapitalUsd": target_cap,
         "equityUsd": equity,
         "totalRetPct": total_ret_pct,
+        "effectiveExposureX": eff_exposure_x,
         "spotValueUsd": spot_val,
         "spotBtc": round(spot_btc, 6),
         "avgSpotEntry": state["avgSpotEntry"],
@@ -2069,8 +2217,9 @@ def update_challenge_ledger(
         "cashUsd": round(cash_usd, 2),
         "cashAllocPct": cash_alloc_pct,
         "perpAllocPct": perp_alloc_pct,
-        "openPerp": open_perp,
+        "openPerp": enriched_perp,
         "perpUnrealPnlUsd": round(perp_unreal, 2),
+        "perpUnrealPnlPct": round(perp_unreal_pct, 2),
         "peakEquityUsd": state["peakEquityUsd"],
         "maxDrawdownPct": state["maxDrawdownPct"],
         "totalFeesPaidUsd": round(float(state["totalFeesPaidUsd"]), 2),

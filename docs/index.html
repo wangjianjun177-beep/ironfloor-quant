@@ -88,6 +88,7 @@
     }
 
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: clip; }
     body {
       margin: 0;
       font-family: var(--sans);
@@ -186,6 +187,35 @@
     }
 
     .container { max-width: 1260px; margin: 0 auto; padding: 18px 18px 56px; }
+    .hero-strip > *, .grid-2 > *, .cta-box > *, .ch-kpi-grid > *, .kpi-grid > *, .sat-grid > *, .roadmap-grid > * { min-width: 0; }
+
+    /* Numbered Section Eyebrows for effortless scannability */
+    .sec-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 26px 0 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .sec-eyebrow .sec-num {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(20, 184, 166, 0.28);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+    }
+    .sec-eyebrow::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
 
     /* Hero Ticker & Risk Strip */
     .hero-strip {
@@ -227,7 +257,7 @@
     .risk-box.circuit { border-color: var(--red); background: var(--red-soft); }
 
     /* Grids & Cards */
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
     @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .card {
@@ -236,7 +266,9 @@
       border-radius: 14px;
       padding: 18px 20px;
       box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      margin-bottom: 22px;
+      min-width: 0;
+      max-width: 100%;
     }
     .grid-2 > .card { margin-bottom: 0; }
     .card-hd {
@@ -353,8 +385,63 @@
       font-size: 12px;
     }
 
+    /* Live Active Position Banner + 3-Phase Roadmap */
+    .active-pos-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .active-pos-box.short { border-left-color: var(--red); }
+    .active-pos-box.standby { border-left-color: var(--muted); }
+    .active-pos-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .active-pos-nums {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      font-size: 12px;
+    }
+    @media (max-width: 720px) { .active-pos-nums { grid-template-columns: repeat(2, 1fr); } }
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 780px) { .roadmap-grid { grid-template-columns: 1fr; } }
+    .rm-step {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .rm-step.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rm-step-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 11.5px;
+      margin-bottom: 3px;
+    }
+
     /* Tables */
-    .tbl-wrap { overflow-x: auto; }
+    .tbl-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
       text-align: left;
@@ -632,14 +719,16 @@
     </section>
 
     <!-- PUBLIC $1,000 -> $1,000,000 SYSTEMATIC CHALLENGE -->
+    <div class="sec-eyebrow"><span class="sec-num">01</span><span data-i18n="sec01">PUBLIC CHALLENGE · $1,000 → $1,000,000</span></div>
     <section class="card challenge-card" id="challenge">
       <div class="card-hd">
         <div class="card-title">
           <span class="day-pill"><span class="day-dot"></span><span id="ch-day-pill">DAY 1</span></span>
           <span data-i18n="chTitle">$1,000 → $1,000,000 Public BTC Challenge</span>
+          <span class="pill warn mono" id="ch-phase-pill" style="font-size:10.5px;">PHASE 1 · SPRINT</span>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <span class="pill teal" style="font-size:11px;" data-i18n="chBadge">Public Model Challenge · GitHub-Timestamped · -0.4% Fees · NFA</span>
+          <span class="pill teal" style="font-size:11px;white-space:normal;" data-i18n="chBadge">High-Convexity Paper Ledger · -0.4% Real Fees · GitHub-Timestamped · NFA</span>
           <a id="ch-verify-link" class="btn" href="https://github.com/wangjianjun177-beep/ironfloor-quant/commits/main/data/challenge_ledger.json" target="_blank" rel="noopener noreferrer" data-i18n="chVerifyBtn">Verify Ledger on GitHub ↗</a>
         </div>
       </div>
@@ -651,29 +740,31 @@
           <div class="kpi-sub mono" id="ch-ret">—</div>
         </div>
         <div class="kpi">
-          <div class="kpi-lbl" data-i18n="chKpiSpot">BTC Spot Holding</div>
-          <div class="kpi-val mono text-green" id="ch-spot-val">$—</div>
-          <div class="kpi-sub mono" id="ch-spot-sub">—</div>
+          <div class="kpi-lbl" data-i18n="chKpiExp">Effective Exposure</div>
+          <div class="kpi-val mono text-green" id="ch-exp-val">1.00x</div>
+          <div class="kpi-sub mono" id="ch-exp-sub">—</div>
         </div>
         <div class="kpi">
-          <div class="kpi-lbl" data-i18n="chKpiCash">Dry Powder (USDT)</div>
+          <div class="kpi-lbl" data-i18n="chKpiPerp">Active Perp / Swing P&amp;L</div>
+          <div class="kpi-val mono" id="ch-perp-val">$0.00</div>
+          <div class="kpi-sub mono" id="ch-perp-sub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl" data-i18n="chKpiRisk">Cash Reserve &amp; Fees</div>
           <div class="kpi-val mono text-blue" id="ch-cash-val">$—</div>
-          <div class="kpi-sub mono" id="ch-cash-sub">—</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl" data-i18n="chKpiRisk">Risk &amp; Friction Audit</div>
-          <div class="kpi-val mono" id="ch-dd-val">0.00%</div>
           <div class="kpi-sub mono" id="ch-fees-sub">—</div>
         </div>
       </div>
 
+      <div class="active-pos-box standby" id="ch-active-pos"></div>
+
       <div class="ms-wrap">
         <div class="ms-top">
-          <span class="mono" style="font-weight:700;"><span data-i18n="chNextMs">Next Milestone</span>: <span class="text-accent" id="ch-next-ms">$2,500</span> <span class="text-muted" id="ch-log-pct">(Log Progress 0.0%)</span></span>
-          <span class="mono text-muted" id="ch-trigger-text">—</span>
+          <span class="mono" style="font-weight:700;"><span data-i18n="chNextMs">Next Milestone</span>: <span class="text-accent" id="ch-next-ms">$2,500</span> <span class="text-muted" id="ch-log-pct">(0.0%)</span></span>
+          <span class="mono text-muted" id="ch-trigger-text" style="font-size:11.5px;">—</span>
         </div>
         <div class="ms-bar-track">
-          <div class="ms-bar-fill" id="ch-ms-fill" style="width:2%;"></div>
+          <div class="ms-bar-fill" id="ch-ms-fill" style="width:2.5%;"></div>
         </div>
         <div class="ms-labels" id="ch-ms-labels">
           <span class="reached">$1K</span>
@@ -684,6 +775,8 @@
           <span>$1M</span>
         </div>
       </div>
+
+      <div class="roadmap-grid" id="ch-roadmap"></div>
 
       <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.3px;" data-i18n="chTradesHeading">
         Recent Challenge Trades (Auto-Executed Paper Ledger)
@@ -711,6 +804,7 @@
     </section>
 
     <!-- ZONE 1: TODAY'S EXPLICIT SPOT & PERP PLAYBOOKS -->
+    <div class="sec-eyebrow"><span class="sec-num">02</span><span data-i18n="sec02">TODAY'S MODEL PLAYBOOKS · SPOT + PERP</span></div>
     <section class="grid-2" id="playbooks">
       <!-- SPOT PLAYBOOK -->
       <div class="card">
@@ -781,6 +875,7 @@
     </section>
 
     <!-- ZONE 2: EXACT TRIGGER LEVELS MAP + NEXT-DAY FLIPS + 30D PATH + POLYMARKET -->
+    <div class="sec-eyebrow"><span class="sec-num">03</span><span data-i18n="sec03">EXACT TRIGGER RADAR · LEVELS &amp; ODDS</span></div>
     <section class="grid-2" id="levels">
       <div class="card">
         <div class="card-hd">
@@ -846,6 +941,7 @@
     </section>
 
     <!-- ZONE 3: HANDS-OFF vs ACTIVE NET-OF-FEE LEADERBOARD + EQUITY CURVE -->
+    <div class="sec-eyebrow"><span class="sec-num">04</span><span data-i18n="sec04">NET-OF-FEE PROOF · 2017–PRESENT OOS</span></div>
     <section class="card" id="leaderboard">
       <div class="card-hd">
         <div class="card-title"><span class="section-tag" data-i18n="tagPk">NET-OF-FEE PK</span> <span data-i18n="lbTitle">Hands-Off vs. Active Strategy Leaderboard (Strict OOS)</span></div>
@@ -883,6 +979,7 @@
     </section>
 
     <!-- INTERACTIVE CALCULATORS -->
+    <div class="sec-eyebrow"><span class="sec-num">05</span><span data-i18n="sec05">RISK GATE, VALUATION &amp; LOCAL TOOLS</span></div>
     <section class="card" id="calculator">
       <div class="card-hd">
         <div class="card-title"><span class="section-tag" data-i18n="tagCalc">100% LOCAL · ZERO API KEY</span> <span data-i18n="calcTitle">Position Sizer &amp; Anti-Liquidation Calculator</span></div>
@@ -1242,30 +1339,84 @@
         ? `${dict.activeTriggers}: ${rg.reasons.join(" · ")}`
         : dict.riskGateNote;
 
-      // Public $1,000 -> $1,000,000 Challenge
+      // Public $1,000 -> $1,000,000 Challenge (High-Convexity Sprint V2)
       const ch = d.challenge;
       if (ch) {
         const chFmt = (v) => "$" + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const pNum = ch.phaseNum || 1;
+        const pShort = (dict.chPhaseNames && dict.chPhaseNames[pNum]) || ch.phaseLabel || `PHASE ${pNum}`;
         document.getElementById("ch-day-pill").textContent = `DAY ${ch.dayNumber}`;
+        document.getElementById("ch-phase-pill").textContent = pShort;
+
         document.getElementById("ch-eq").textContent = chFmt(ch.equityUsd);
         const retEl = document.getElementById("ch-ret");
         const retSign = ch.totalRetPct >= 0 ? "+" : "";
         retEl.textContent = `${retSign}${Number(ch.totalRetPct).toFixed(2)}% vs $${Number(ch.startCapitalUsd).toLocaleString("en-US")}`;
         retEl.className = "kpi-sub mono " + (ch.totalRetPct >= 0 ? "text-green" : "text-red");
 
-        document.getElementById("ch-spot-val").textContent = chFmt(ch.spotValueUsd);
-        document.getElementById("ch-spot-sub").textContent = `${ch.spotAllocPct}% · ${Number(ch.spotBtc).toFixed(5)} BTC (${dict.chAvgEntry || "Avg"} ${fmtPx(ch.avgSpotEntry)})`;
+        // Effective Exposure KPI
+        const expX = ch.effectiveExposureX != null ? Number(ch.effectiveExposureX) : (Number(ch.spotAllocPct) / 100);
+        const expDir = expX > 0.02 ? "LONG" : (expX < -0.02 ? "SHORT" : "FLAT");
+        const expEl = document.getElementById("ch-exp-val");
+        expEl.textContent = `${expX.toFixed(2)}x ${expDir}`;
+        expEl.className = "kpi-val mono " + (expX > 1.05 ? "text-amber" : (expX >= 0 ? "text-green" : "text-red"));
+        const op = ch.openPerp;
+        const perpNot = op ? `$${Math.round(op.notionalUsd)}` : "$0";
+        document.getElementById("ch-exp-sub").textContent = `${dict.chSpotLbl || "Spot"} ${ch.spotAllocPct}% (${chFmt(ch.spotValueUsd)}) · ${dict.chPerpLbl || "Perp"} ${perpNot}`;
 
+        // Active Perp / Swing P&L KPI
+        const pValEl = document.getElementById("ch-perp-val");
+        const pSubEl = document.getElementById("ch-perp-sub");
+        if (op) {
+          const uUsd = Number(op.unrealPnlUsd || 0);
+          const uPct = Number(op.unrealPnlPct || 0);
+          pValEl.textContent = `${uUsd >= 0 ? "+" : ""}${chFmt(uUsd)} (${uPct >= 0 ? "+" : ""}${uPct.toFixed(1)}%)`;
+          pValEl.className = "kpi-val mono " + (uUsd >= 0 ? "text-green" : "text-red");
+          pSubEl.textContent = `${op.side.toUpperCase()} ${Number(op.leverage).toFixed(0)}x · ${dict.chMarginLbl || "Margin"} ${chFmt(op.marginUsd)}`;
+        } else {
+          pValEl.textContent = dict.chStandby || "STANDBY";
+          pValEl.className = "kpi-val mono text-muted";
+          pSubEl.textContent = dict.chStandbySub || "Waiting for high-conviction trigger";
+        }
+
+        // Cash Reserve & Fees KPI
         document.getElementById("ch-cash-val").textContent = chFmt(ch.cashUsd);
-        document.getElementById("ch-cash-sub").textContent = `${ch.cashAllocPct}% dry powder` + (ch.openPerp ? ` · Perp ${ch.perpAllocPct}%` : "");
+        document.getElementById("ch-fees-sub").textContent = `${ch.cashAllocPct}% ${dict.chCashLbl || "USDT"} · ${dict.chMaxDd || "Max DD"} ${Number(ch.maxDrawdownPct).toFixed(2)}% · ${dict.chFeesPaid || "Fees"} ${chFmt(ch.totalFeesPaidUsd)}`;
 
-        const ddEl = document.getElementById("ch-dd-val");
-        ddEl.textContent = `${Number(ch.maxDrawdownPct).toFixed(2)}%`;
-        ddEl.className = "kpi-val mono " + (ch.maxDrawdownPct <= -15 ? "text-red" : "text-amber");
-        document.getElementById("ch-fees-sub").textContent = `${dict.chFeesPaid || "Fees Paid"}: ${chFmt(ch.totalFeesPaidUsd)}`;
+        // Live Active Position Banner
+        const posBox = document.getElementById("ch-active-pos");
+        if (op) {
+          const uUsd = Number(op.unrealPnlUsd || 0);
+          const uPct = Number(op.unrealPnlPct || 0);
+          posBox.className = `active-pos-box ${op.side}`;
+          posBox.innerHTML = `
+            <div class="active-pos-top">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="pill ${op.side === 'long' ? 'bull' : 'bear'} mono">${dict.chLivePosLbl || "ACTIVE"} · ${op.side.toUpperCase()} ${Number(op.leverage).toFixed(0)}x</span>
+                <strong style="font-size:13.5px;">${op.name}</strong>
+              </div>
+              <span class="mono ${uUsd >= 0 ? 'text-green' : 'text-red'}" style="font-weight:800;font-size:13px;">${uUsd >= 0 ? "+" : ""}${chFmt(uUsd)} (${uPct >= 0 ? "+" : ""}${uPct.toFixed(1)}%)</span>
+            </div>
+            <div class="active-pos-nums mono">
+              <div><span class="text-muted">${dict.chPosEntry || "Entry"}</span><br/><strong>${fmtPx(op.entryPrice)}</strong></div>
+              <div><span class="text-muted">${dict.chPosSize || "Notional"}</span><br/><strong>${chFmt(op.notionalUsd)}</strong></div>
+              <div><span class="text-muted">${dict.chPosStop || "Hard Stop"}</span><br/><strong class="text-red">${fmtPx(op.stop)}</strong></div>
+              <div><span class="text-muted">${dict.chPosTp || "Target TP1"}</span><br/><strong class="text-green">${fmtPx(op.tp1)}</strong></div>
+              <div><span class="text-muted">${dict.chPosLiq || "Est. Liq"}</span><br/><strong class="text-amber">${fmtPx(op.liqPrice)}</strong></div>
+            </div>
+          `;
+        } else {
+          posBox.className = "active-pos-box standby";
+          posBox.innerHTML = `
+            <div class="active-pos-top" style="margin-bottom:0;">
+              <span class="mono text-muted" style="font-weight:700;font-size:12px;">${dict.chStandbyBanner || "NO ACTIVE LEVERAGED POSITION · MONITORING BREAKOUT & Q1 SWING TRIGGERS"}</span>
+            </div>
+          `;
+        }
 
+        // Milestone bar (Day 1 targets $2,500)
         document.getElementById("ch-next-ms").textContent = "$" + Number(ch.nextMilestoneUsd).toLocaleString("en-US");
-        document.getElementById("ch-log-pct").textContent = `(Log Progress ${Number(ch.logProgressPct).toFixed(1)}%)`;
+        document.getElementById("ch-log-pct").textContent = `(${dict.chLogProg || "Log Progress"} ${Number(ch.logProgressPct).toFixed(1)}%)`;
         document.getElementById("ch-trigger-text").textContent = ch.nextTriggerText || "";
         document.getElementById("ch-ms-fill").style.width = Math.max(2.5, Math.min(100, Number(ch.logProgressPct))).toFixed(2) + "%";
 
@@ -1280,6 +1431,26 @@
         document.getElementById("ch-ms-labels").innerHTML = msLabels.map(([valM, lblM]) =>
           `<span class="${ch.equityUsd >= valM ? 'reached' : ''}">${lblM}</span>`
         ).join("");
+
+        // 3-Phase Roadmap Grid
+        const rmData = dict.chRoadmap || [
+          ["P1 · $1K → $10K", "High-Convexity Sprint", "60–75% Spot in Q1 + up to 25% margin swing/breakout (≤8x, hard stop)."],
+          ["P2 · $10K → $100K", "Cycle Compounding", "Ens4+PL Spot core + 15% margin / 3% max-risk asymmetric satellite."],
+          ["P3 · $100K → $1M", "Institutional Scale", "Strict drawdown control (-54% max) + 10% margin / 2% risk satellite."],
+        ];
+        document.getElementById("ch-roadmap").innerHTML = rmData.map((item, idx) => {
+          const active = (idx + 1) === pNum;
+          return `
+            <div class="rm-step ${active ? 'active' : ''}">
+              <div class="rm-step-hd">
+                <span class="${active ? 'text-accent' : ''}">${item[0]}</span>
+                ${active ? `<span class="pill teal" style="font-size:10px;padding:1px 6px;">${dict.chNowBadge || "NOW"}</span>` : ""}
+              </div>
+              <div style="font-weight:700;font-size:12.5px;margin-bottom:2px;">${item[1]}</div>
+              <div class="text-muted" style="font-size:11.5px;line-height:1.4;">${item[2]}</div>
+            </div>
+          `;
+        }).join("");
 
         document.getElementById("ch-verify-link").href = ch.githubLedgerUrl || "https://github.com/wangjianjun177-beep/ironfloor-quant/commits/main/data/challenge_ledger.json";
         document.getElementById("ch-started-line").textContent = `${dict.chStarted || "Started"} ${ch.startDate} UTC · ${ch.updatedAtUtc.replace("T", " ").replace("Z", " UTC")}`;

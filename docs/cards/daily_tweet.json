@@ -2,9 +2,9 @@
   "date": "2026-12-20",
   "dayNumber": 1,
   "angle": "CHALLENGE_LAUNCH_OR_EVENT",
-  "angleReason": "Day 1 launch of the public $1,000 -> $1,000,000 systematic BTC challenge.",
-  "tweet1": "Day 1: $1,000 -> $1,000,000 Public BTC Challenge\n\nZero hindsight. Every trade GitHub-timestamped with -0.4% real fees.\n\nBTC $46,520 | F&G 13 (Extreme Fear)\nSpot: 25% ($250)\nCash: $750 | Iron Floor: $42,550\nEquity: $999.44 (fee -$0.50)\n\nLive ledger in bio. (NFA) #Bitcoin #BTC",
+  "angleReason": "Day 1 High-Convexity Sprint launch with active leveraged swing position.",
+  "tweet1": "Day 1: $1K -> $1M BTC Sprint (1.20x LONG)\n\nSpot 60% + 3x LONG @ $46,546\nSL $40,848 | TP $51,201 | Liq $32,582\nF&G 13 | Q1 | Eq $997.60 (fee -$2.40)\n\nGitHub-timestamped. Live ledger in bio. (NFA) #BTC",
   "tweet2_reply": "Verify every trade & live level (GitHub-timestamped, -0.4% fees):\nDashboard: https://ironfloor-quant.pages.dev\nLedger: https://github.com/wangjianjun177-beep/ironfloor-quant/commits/main/data/challenge_ledger.json\nFor statistical research only. Not financial advice.",
   "imagePath": "docs/cards/daily_card.png",
-  "charCount": 275
+  "charCount": 199
 }
