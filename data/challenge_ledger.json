@@ -11,7 +11,7 @@
     1000000
   ],
   "cashUsd": 749.5,
-  "spotBtc": 0.005372739151365106,
+  "spotBtc": 0.00537274,
   "avgSpotEntry": 46531.2,
   "openPerp": null,
   "totalFeesPaidUsd": 0.5,
@@ -35,8 +35,8 @@
     {
       "date": "2026-12-20",
       "day": 1,
-      "btcPrice": 46531.2,
-      "equityUsd": 999.5,
+      "btcPrice": 46541.0,
+      "equityUsd": 999.55,
       "retPct": -0.05,
       "spotAllocPct": 25.0
     }
