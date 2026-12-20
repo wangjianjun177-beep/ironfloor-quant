@@ -1,9 +1,9 @@
-BTC $46,979 (+1.7%) | STAGE 2: Macro Value / Iron Floor Zone
+BTC $46,388 (-1.2%) | STAGE 2: Macro Value / Iron Floor Zone
 
 Today's IronFloor Quant Systematic Levels (NFA):
-• Spot Model Target: 25% | Iron Floor (3Y HVN): $42,550 | Next MA Flip: $72,667
-• 4H Long Zone: $45,949–$46,405 (Stop $45,036 | TP $48,348 | Net R:R 1.5x)
-• 4H Short Zone: $47,242–$47,698 (Stop $48,610 | TP $45,600 | Net R:R 1.26x)
+• Spot Model Target: 25% | Iron Floor (3Y HVN): $42,550 | Next MA Flip: $72,666
+• 4H Long Zone: $48,720–$48,946 (Stop $47,591 | TP $50,618 | Net R:R 1.11x)
+• 4H Short Zone: $42,150–$42,376 (Stop $43,505 | TP $40,479 | Net R:R 1.14x)
 • Risk Gate: NORMAL (Max Safe Lev: 12x | F&G 13)
 
 Full interactive playbook + free threshold alerts: https://ironfloor-quant.pages.dev
