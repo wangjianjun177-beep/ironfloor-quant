@@ -4,10 +4,10 @@ Day 1: $1,000 -> $1,000,000 Public BTC Challenge
 
 Zero hindsight. Every trade GitHub-timestamped with -0.4% real fees.
 
-BTC $46,541 | F&G 13 (Extreme Fear)
+BTC $46,552 | F&G 13 (Extreme Fear)
 Spot: 25% ($250)
 Cash: $750 | Iron Floor: $42,550
-Equity: $999.55 (fee -$0.50)
+Equity: $999.61 (fee -$0.50)
 
 Live ledger in bio. (NFA) #Bitcoin #BTC
 
