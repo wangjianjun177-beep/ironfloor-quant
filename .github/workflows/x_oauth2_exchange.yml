@@ -1,0 +1,48 @@
+name: IronFloor Quant — X OAuth 2.0 Code Exchange
+
+on:
+  workflow_dispatch:
+    inputs:
+      auth_code:
+        description: 'Authorization code from X OAuth 2.0 redirect URL (?code=...)'
+        required: true
+        type: string
+      code_verifier:
+        description: 'PKCE code_verifier paired with the authorization URL'
+        required: true
+        type: string
+      redirect_uri:
+        description: 'Exact registered callback URI'
+        required: false
+        default: 'https://ironfloor-quant.pages.dev'
+        type: string
+
+concurrency:
+  group: x-auto-post
+  cancel-in-progress: false
+
+jobs:
+  exchange-code:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests>=2.31.0
+
+      - name: Exchange authorization code and store X_REFRESH_TOKEN
+        env:
+          AUTH_CODE: ${{ inputs.auth_code }}
+          CODE_VERIFIER: ${{ inputs.code_verifier }}
+          REDIRECT_URI: ${{ inputs.redirect_uri }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          GH_SECRET_SYNC_TOKEN: ${{ secrets.GH_SECRET_SYNC_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/exchange_x_oauth2_code.py
