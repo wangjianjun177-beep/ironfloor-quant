@@ -1,10 +1,10 @@
 [ANGLE: CHALLENGE_LAUNCH_OR_EVENT] Day 1 High-Convexity Sprint launch with active leveraged swing position.
---- TWEET 1 (199 chars, NO LINK for max X reach) ---
+--- TWEET 1 (201 chars, NO LINK for max X reach) ---
 Day 1: $1K -> $1M BTC Sprint (1.20x LONG)
 
 Spot 60% + 3x LONG @ $46,546
 SL $40,848 | TP $51,201 | Liq $32,582
-F&G 13 | Q1 | Eq $995.92 (fee -$2.40)
+F&G 13 | Q1 | Eq $1,013.64 (fee -$2.40)
 
 GitHub-timestamped. Live ledger in bio. (NFA) #BTC
 
