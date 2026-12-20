@@ -19,6 +19,7 @@ import html
 import json
 import mimetypes
 import os
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -29,6 +30,7 @@ TWEET_JSON = os.path.join(ROOT, "docs", "cards", "daily_tweet.json")
 CARD_PNG = os.path.join(ROOT, "docs", "cards", "daily_card.png")
 STATE_JSON = os.path.join(ROOT, "data", "x_post_state.json")
 
+TOKEN_URL = "https://api.x.com/2/oauth2/token"
 INIT_URL = "https://api.x.com/2/media/upload/initialize"
 APPEND_URL_TPL = "https://api.x.com/2/media/upload/{media_id}/append"
 FINALIZE_URL_TPL = "https://api.x.com/2/media/upload/{media_id}/finalize"
@@ -58,12 +60,78 @@ def env_bool(name, default=False):
     return raw.strip().lower() in ("1", "true", "yes", "on")
 
 
-def upload_media_v2(file_path, auth):
+def persist_rotated_refresh_token(new_refresh_token):
+    """Persist rotated single-use X OAuth 2.0 refresh token via gh stdin (never echoed)."""
+    sync_token = os.environ.get("GH_SECRET_SYNC_TOKEN", "").strip()
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not sync_token or not repo:
+        raise RuntimeError(
+            "Missing GH_SECRET_SYNC_TOKEN or GITHUB_REPOSITORY — cannot persist rotated X_REFRESH_TOKEN."
+        )
+    env = os.environ.copy()
+    env["GH_TOKEN"] = sync_token
+    proc = subprocess.run(
+        ["gh", "secret", "set", "X_REFRESH_TOKEN", "--repo", repo],
+        input=new_refresh_token.encode("utf-8"),
+        capture_output=True,
+        env=env,
+        timeout=30,
+    )
+    if proc.returncode != 0:
+        err_msg = proc.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"Failed to persist rotated X_REFRESH_TOKEN (gh exit {proc.returncode}): {err_msg}")
+    print("[OK] Persisted rotated X_REFRESH_TOKEN to GitHub Actions Secrets.")
+
+
+def refresh_oauth2_token(client_id, client_secret, refresh_token, allow_unpersisted=False):
+    """Exchange single-use X OAuth 2.0 refresh_token and persist the new one before posting."""
+    import requests
+
+    sync_token = os.environ.get("GH_SECRET_SYNC_TOKEN", "").strip()
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not allow_unpersisted and (not sync_token or not repo):
+        raise RuntimeError(
+            "Refusing to consume single-use X_REFRESH_TOKEN without GH_SECRET_SYNC_TOKEN & GITHUB_REPOSITORY. "
+            "Add a repo-scoped Fine-grained PAT (Actions Secrets: Read and write) as GH_SECRET_SYNC_TOKEN."
+        )
+
+    resp = requests.post(
+        TOKEN_URL,
+        auth=(client_id, client_secret),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        data={
+            "grant_type": "refresh_token",
+            "refresh_token": refresh_token,
+        },
+        timeout=30,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"X OAuth 2.0 token refresh failed [{resp.status_code}]: {resp.text}")
+
+    data = resp.json()
+    access_token = data.get("access_token")
+    new_refresh = data.get("refresh_token")
+    if not access_token:
+        raise RuntimeError("X OAuth 2.0 token refresh response missing access_token.")
+
+    if new_refresh:
+        if not allow_unpersisted:
+            persist_rotated_refresh_token(new_refresh)
+        else:
+            print("[WARN] --allow-unpersisted-refresh set; rotated refresh_token was NOT persisted.")
+    else:
+        print("[WARN] X token refresh response did not return a new refresh_token.")
+
+    return access_token
+
+
+def upload_media_v2(file_path, auth=None, headers=None):
     import requests
 
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"Card image not found: {file_path}")
 
+    req_headers = dict(headers or {})
     total_bytes = os.path.getsize(file_path)
     media_type, _ = mimetypes.guess_type(file_path)
     if not media_type:
@@ -77,6 +145,7 @@ def upload_media_v2(file_path, auth):
             "media_category": "tweet_image",
         },
         auth=auth,
+        headers=req_headers,
         timeout=30,
     )
     if init_resp.status_code not in (200, 201):
@@ -100,6 +169,7 @@ def upload_media_v2(file_path, auth):
                 data={"segment_index": str(segment_index)},
                 files={"media": (os.path.basename(file_path), chunk, media_type)},
                 auth=auth,
+                headers=req_headers,
                 timeout=30,
             )
             if app_resp.status_code not in (200, 204):
@@ -108,15 +178,59 @@ def upload_media_v2(file_path, auth):
                 )
             segment_index += 1
 
-    fin_resp = requests.post(FINALIZE_URL_TPL.format(media_id=media_id), auth=auth, timeout=30)
+    fin_resp = requests.post(
+        FINALIZE_URL_TPL.format(media_id=media_id),
+        auth=auth,
+        headers=req_headers,
+        timeout=30,
+    )
     if fin_resp.status_code not in (200, 201):
         raise RuntimeError(f"X media finalize failed [{fin_resp.status_code}]: {fin_resp.text}")
 
     return str(media_id)
 
 
-def post_via_x_api(tweet_data, card_path, post_reply=False):
+def _publish_tweet_and_reply(tweet_data, card_path, post_reply=False, auth=None, headers=None):
     import requests
+
+    req_headers = dict(headers or {})
+    media_id = upload_media_v2(card_path, auth=auth, headers=req_headers)
+    payload = {
+        "text": tweet_data["tweet1"],
+        "media": {"media_ids": [media_id]},
+    }
+    resp = requests.post(TWEETS_URL, json=payload, auth=auth, headers=req_headers, timeout=30)
+    if resp.status_code not in (200, 201):
+        raise RuntimeError(f"X post tweet1 failed [{resp.status_code}]: {resp.text}")
+
+    tweet1_id = (resp.json().get("data") or {}).get("id")
+    reply_id = None
+    if post_reply and tweet1_id and tweet_data.get("tweet2_reply"):
+        r_payload = {
+            "text": tweet_data["tweet2_reply"],
+            "reply": {"in_reply_to_tweet_id": str(tweet1_id)},
+        }
+        r_resp = requests.post(TWEETS_URL, json=r_payload, auth=auth, headers=req_headers, timeout=30)
+        if r_resp.status_code not in (200, 201):
+            print(f"[WARN] Reply tweet failed [{r_resp.status_code}]: {r_resp.text}", file=sys.stderr)
+        else:
+            reply_id = (r_resp.json().get("data") or {}).get("id")
+
+    return {"mediaId": media_id, "tweetId": tweet1_id, "replyId": reply_id}
+
+
+def post_via_x_oauth2(tweet_data, card_path, post_reply=False, allow_unpersisted=False):
+    client_id = os.environ["X_CLIENT_ID"].strip()
+    client_secret = os.environ["X_CLIENT_SECRET"].strip()
+    refresh_token = os.environ["X_REFRESH_TOKEN"].strip()
+    access_token = refresh_oauth2_token(
+        client_id, client_secret, refresh_token, allow_unpersisted=allow_unpersisted
+    )
+    headers = {"Authorization": f"Bearer {access_token}"}
+    return _publish_tweet_and_reply(tweet_data, card_path, post_reply=post_reply, headers=headers)
+
+
+def post_via_x_api(tweet_data, card_path, post_reply=False):
     from requests_oauthlib import OAuth1
 
     api_key = os.environ["X_API_KEY"].strip()
@@ -130,30 +244,7 @@ def post_via_x_api(tweet_data, card_path, post_reply=False):
         resource_owner_key=access_token,
         resource_owner_secret=access_secret,
     )
-
-    media_id = upload_media_v2(card_path, auth)
-    payload = {
-        "text": tweet_data["tweet1"],
-        "media": {"media_ids": [media_id]},
-    }
-    resp = requests.post(TWEETS_URL, json=payload, auth=auth, timeout=30)
-    if resp.status_code not in (200, 201):
-        raise RuntimeError(f"X post tweet1 failed [{resp.status_code}]: {resp.text}")
-
-    tweet1_id = (resp.json().get("data") or {}).get("id")
-    reply_id = None
-    if post_reply and tweet1_id and tweet_data.get("tweet2_reply"):
-        r_payload = {
-            "text": tweet_data["tweet2_reply"],
-            "reply": {"in_reply_to_tweet_id": str(tweet1_id)},
-        }
-        r_resp = requests.post(TWEETS_URL, json=r_payload, auth=auth, timeout=30)
-        if r_resp.status_code not in (200, 201):
-            print(f"[WARN] Reply tweet failed [{r_resp.status_code}]: {r_resp.text}", file=sys.stderr)
-        else:
-            reply_id = (r_resp.json().get("data") or {}).get("id")
-
-    return {"mediaId": media_id, "tweetId": tweet1_id, "replyId": reply_id}
+    return _publish_tweet_and_reply(tweet_data, card_path, post_reply=post_reply, auth=auth)
 
 
 def send_fallback_email(tweet_data, dashboard_url):
@@ -229,6 +320,7 @@ def send_fallback_email(tweet_data, dashboard_url):
 def main():
     dry_run = ("--dry-run" in sys.argv) or env_bool("DRY_RUN", False)
     force = ("--force" in sys.argv) or env_bool("FORCE_POST", False)
+    allow_unpersisted = "--allow-unpersisted-refresh" in sys.argv
     post_reply = env_bool("X_POST_REPLY_LINK", False)
     send_email = env_bool("SEND_FALLBACK_EMAIL", True)
     dashboard_url = os.environ.get("DASHBOARD_URL", "").strip() or "https://ironfloor-quant.pages.dev"
@@ -258,16 +350,27 @@ def main():
         print("[DRY-RUN] Preview complete. No tweet posted and no email sent.")
         return
 
-    has_x_creds = all(
+    has_oauth2 = all(
+        os.environ.get(k, "").strip()
+        for k in ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN")
+    )
+    has_oauth1 = all(
         os.environ.get(k, "").strip()
         for k in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET")
     )
 
-    if has_x_creds:
+    if has_oauth2 or has_oauth1:
         if not force and state.get("lastPostedDate") == today:
             print(f"[SKIP] Already posted to X for {today} (tweetId={state.get('lastTweetId')}). Use --force to override.")
             return
-        res = post_via_x_api(tweet_data, CARD_PNG, post_reply=post_reply)
+        if has_oauth2:
+            res = post_via_x_oauth2(
+                tweet_data, CARD_PNG, post_reply=post_reply, allow_unpersisted=allow_unpersisted
+            )
+            mode = "x_api_v2_oauth2"
+        else:
+            res = post_via_x_api(tweet_data, CARD_PNG, post_reply=post_reply)
+            mode = "x_api_v2_oauth1"
         state.update({
             "lastPostedDate": today,
             "lastPostedUtc": now_iso,
@@ -275,14 +378,14 @@ def main():
             "lastTweetId": res.get("tweetId"),
             "lastReplyId": res.get("replyId"),
             "lastMediaId": res.get("mediaId"),
-            "mode": "x_api_v2",
+            "mode": mode,
         })
         save_json(STATE_JSON, state)
-        print(f"[POSTED] Published to @IronFloorQuant! tweetId={res.get('tweetId')} replyId={res.get('replyId')}")
+        print(f"[POSTED] Published to @IronFloorQuant ({mode})! tweetId={res.get('tweetId')} replyId={res.get('replyId')}")
         return
 
     # Fallback: Email daily ready-to-post draft via Resend until X API keys are configured
-    print("[DRY-RUN] X API secrets (X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_TOKEN_SECRET) not configured yet.")
+    print("[DRY-RUN] X OAuth 2.0 secrets (X_CLIENT_ID / X_CLIENT_SECRET / X_REFRESH_TOKEN) not configured yet.")
     if send_email:
         if not force and state.get("lastEmailedDate") == today:
             print(f"[SKIP] Daily X draft email already sent for {today}.")
