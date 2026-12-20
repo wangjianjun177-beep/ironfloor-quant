@@ -4,7 +4,7 @@ Day 1: $1K -> $1M BTC Sprint (1.20x LONG)
 
 Spot 60% + 3x LONG @ $46,546
 SL $40,848 | TP $51,201 | Liq $32,582
-F&G 13 | Q1 | Eq $1,001.20 (fee -$2.40)
+F&G 13 | Q1 | Eq $1,000.24 (fee -$2.40)
 
 GitHub-timestamped. Live ledger in bio. (NFA) #BTC
 
