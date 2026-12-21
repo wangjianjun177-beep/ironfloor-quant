@@ -1,12 +1,13 @@
-[ANGLE: CHALLENGE_LAUNCH_OR_EVENT] Day 1 High-Convexity Sprint launch with active leveraged swing position.
---- TWEET 1 (201 chars, NO LINK for max X reach) ---
-Day 1: $1K -> $1M BTC Sprint (1.20x LONG)
+[ANGLE: EXTREME_SENTIMENT] Fear & Greed hit extreme reading (14, Extreme Fear).
+--- TWEET 1 (230 chars, NO LINK for max X reach) ---
+Day 2 | $1K->$1M Sprint (1.21x LONG)
+F&G = 14 (EXTREME FEAR). Panic outside. Rules inside.
 
-Spot 60% + 3x LONG @ $46,546
-SL $40,848 | TP $51,201 | Liq $32,582
-F&G 13 | Q1 | Eq $1,000.24 (fee -$2.40)
+BTC $45,857 (-2.3%) | Power-Law Q1
+Live LONG 3x: SL $40,848 | TP $51,201
+Equity: $979.82 (-2.02%)
 
-GitHub-timestamped. Live ledger in bio. (NFA) #BTC
+Live ledger in bio. (NFA) #Bitcoin #BTC
 
 --- OPTIONAL REPLY (put links in reply, not main tweet) ---
 Verify every trade & live level (GitHub-timestamped, -0.4% fees):

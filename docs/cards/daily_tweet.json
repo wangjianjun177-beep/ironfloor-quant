@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-20",
-  "dayNumber": 1,
-  "angle": "CHALLENGE_LAUNCH_OR_EVENT",
-  "angleReason": "Day 1 High-Convexity Sprint launch with active leveraged swing position.",
-  "tweet1": "Day 1: $1K -> $1M BTC Sprint (1.20x LONG)\n\nSpot 60% + 3x LONG @ $46,546\nSL $40,848 | TP $51,201 | Liq $32,582\nF&G 13 | Q1 | Eq $1,000.24 (fee -$2.40)\n\nGitHub-timestamped. Live ledger in bio. (NFA) #BTC",
+  "date": "2026-12-21",
+  "dayNumber": 2,
+  "angle": "EXTREME_SENTIMENT",
+  "angleReason": "Fear & Greed hit extreme reading (14, Extreme Fear).",
+  "tweet1": "Day 2 | $1K->$1M Sprint (1.21x LONG)\nF&G = 14 (EXTREME FEAR). Panic outside. Rules inside.\n\nBTC $45,857 (-2.3%) | Power-Law Q1\nLive LONG 3x: SL $40,848 | TP $51,201\nEquity: $979.82 (-2.02%)\n\nLive ledger in bio. (NFA) #Bitcoin #BTC",
   "tweet2_reply": "Verify every trade & live level (GitHub-timestamped, -0.4% fees):\nDashboard: https://ironfloor-quant.pages.dev\nLedger: https://github.com/wangjianjun177-beep/ironfloor-quant/commits/main/data/challenge_ledger.json\nFor statistical research only. Not financial advice.",
   "imagePath": "docs/cards/daily_card.png",
-  "charCount": 201
+  "charCount": 230
 }
