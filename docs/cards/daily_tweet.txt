@@ -1,16 +1,16 @@
-[ANGLE: EXTREME_SENTIMENT] Fear & Greed hit extreme reading (12, Extreme Fear).
---- TWEET 1 (230 chars, NO LINK for max X reach) ---
-Day 3 | $1K->$1M Sprint (1.21x LONG)
-F&G = 12 (EXTREME FEAR). Panic outside. Rules inside.
+[ANGLE: THERMOMETER_EXTREME] BTC Thermometer in extreme zone (DEEP DISCOUNT, <1/100) and F&G 12 (Extreme Fear).
+--- TWEET 1 (245 chars, NO LINK for max X reach) ---
+BTC Thermometer: DEEP DISCOUNT (<1/100)
+BTC $45,519 (-64% from ATH) | F&G: 12 (Extreme Fear)
 
-BTC $45,519 (+0.0%) | Power-Law Q1
-Live LONG 3x: SL $40,848 | TP $51,201
-Equity: $971.12 (-2.89%)
+Hist. 1Y odds here: 100% Up (median +126%)
+Floor $42.5K | Rev $51.1K | Bull $72.5K
+$1K->$1M Day 3: $971.12 (-2.9%)
 
-Live ledger in bio. (NFA) #Bitcoin #BTC
+Free thermometer in bio. (NFA) #BTC
 
 --- OPTIONAL REPLY (put links in reply, not main tweet) ---
-Verify every trade & live level (GitHub-timestamped, -0.4% fees):
-Dashboard: https://ironfloor-quant.pages.dev
-Ledger: https://github.com/wangjianjun177-beep/ironfloor-quant/commits/main/data/challenge_ledger.json
-For statistical research only. Not financial advice.
+Check the free 5-second BTC Cycle Thermometer & Pro Quant mode:
+https://ironfloor-quant.pages.dev
+Verified $1K->$1M ledger: https://github.com/wangjianjun177-beep/ironfloor-quant/commits/main/data/challenge_ledger.json
+Historical data only. Not financial advice.
