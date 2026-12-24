@@ -98,10 +98,10 @@
     {
       "date": "2026-12-24",
       "day": 5,
-      "btcPrice": 49840.7,
-      "equityUsd": 1082.54,
-      "retPct": 8.25,
-      "spotAllocPct": 59.3,
+      "btcPrice": 48375.8,
+      "equityUsd": 1044.76,
+      "retPct": 4.48,
+      "spotAllocPct": 59.7,
       "exposureX": 1.19
     }
   ]
