@@ -94,6 +94,15 @@
       "retPct": 1.61,
       "spotAllocPct": 60.0,
       "exposureX": 1.2
+    },
+    {
+      "date": "2026-12-24",
+      "day": 5,
+      "btcPrice": 46937.9,
+      "equityUsd": 1007.7,
+      "retPct": 0.77,
+      "spotAllocPct": 60.0,
+      "exposureX": 1.2
     }
   ]
 }
