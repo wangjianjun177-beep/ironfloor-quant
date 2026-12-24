@@ -18,7 +18,7 @@
     "side": "long",
     "name": "Q1 Extreme-Fear Swing (3x)",
     "entryPrice": 46546.2,
-    "stop": 40848.0,
+    "stop": 46732.0,
     "tp1": 51201.0,
     "liqPrice": 32582.0,
     "leverage": 3.0,
@@ -27,10 +27,10 @@
     "btcQty": 0.01289,
     "entryFeeUsd": 1.2,
     "openedDate": "2026-12-20",
-    "beMoved": false
+    "beMoved": true
   },
   "totalFeesPaidUsd": 2.4,
-  "peakEquityUsd": 1035.82,
+  "peakEquityUsd": 1046.52,
   "maxDrawdownPct": -6.58,
   "trades": [
     {
@@ -98,11 +98,11 @@
     {
       "date": "2026-12-24",
       "day": 5,
-      "btcPrice": 48028.6,
-      "equityUsd": 1035.82,
-      "retPct": 3.58,
-      "spotAllocPct": 59.8,
-      "exposureX": 1.2
+      "btcPrice": 48443.9,
+      "equityUsd": 1046.52,
+      "retPct": 4.65,
+      "spotAllocPct": 59.7,
+      "exposureX": 1.19
     }
   ]
 }
