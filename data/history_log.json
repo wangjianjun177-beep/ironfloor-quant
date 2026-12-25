@@ -1,5 +1,16 @@
 [
   {
+    "date": "2026-12-25",
+    "price": 49292.3,
+    "stage": "STAGE 2 Macro Value / Iron Floor Zone",
+    "spotTargetPct": 25,
+    "riskGate": "CAUTION",
+    "maxLev": 3,
+    "top4h": "LONG @ $48,069 (R:R 1.75)",
+    "ret7d": null,
+    "ret30d": null
+  },
+  {
     "date": "2026-12-24",
     "price": 48375.8,
     "stage": "STAGE 2 Macro Value / Iron Floor Zone",
