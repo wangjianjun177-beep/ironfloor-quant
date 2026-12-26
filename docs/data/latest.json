@@ -1,23 +1,23 @@
 {
   "brand": "IronFloor Quant",
-  "generatedAtUtc": "2026-12-25T23:52:10Z",
+  "generatedAtUtc": "2026-12-26T05:39:19Z",
   "source": "OKX Live Public API",
   "dataThroughDate": "2026-12-25",
   "historyDays": 5321,
   "market": {
-    "price": 49902.0,
-    "open24h": 49280.1,
-    "chg24hPct": 1.26,
+    "price": 48973.4,
+    "open24h": 49670.6,
+    "chg24hPct": -1.4,
     "cycleAth": 126198.0,
     "cycleAthDate": "2025-10-06",
-    "ddFromAthPct": -60.46,
+    "ddFromAthPct": -61.19,
     "daysSinceAth": 445,
-    "sigma30Pct": 5.41,
-    "fundingAnnPct": 4.5,
-    "wma200": 68922.0,
-    "ma50": 56325.0,
-    "ma100": 69191.0,
-    "ma200": 68493.0
+    "sigma30Pct": 5.4,
+    "fundingAnnPct": -0.5,
+    "wma200": 68917.0,
+    "ma50": 56307.0,
+    "ma100": 69182.0,
+    "ma200": 68488.0
   },
   "stage": {
     "idx": 2,
@@ -33,7 +33,7 @@
       "4H (LONG) conflicts with Daily Ens4 (SHORT)"
     ],
     "factors": {
-      "fundingAnnPct": 4.5,
+      "fundingAnnPct": -0.5,
       "fundingTrig": false,
       "vix": 14.82,
       "vixChgPct": -5.48,
@@ -53,7 +53,7 @@
         "title": "US Non-Farm Payrolls (NFP)",
         "imp": 3,
         "category": "Macro",
-        "hoursAway": 325.6
+        "hoursAway": 319.8
       },
       {
         "id": "cpi-2027-01",
@@ -61,7 +61,7 @@
         "title": "US CPI Inflation Report",
         "imp": 3,
         "category": "Macro",
-        "hoursAway": 445.6
+        "hoursAway": 439.8
       },
       {
         "id": "boj-2027-01",
@@ -69,7 +69,7 @@
         "title": "Bank of Japan Policy Decision",
         "imp": 3,
         "category": "Macro",
-        "hoursAway": 651.1
+        "hoursAway": 645.3
       },
       {
         "id": "fomc-2027-01",
@@ -77,7 +77,7 @@
         "title": "FOMC Rate Decision & Press Conference",
         "imp": 3,
         "category": "Macro",
-        "hoursAway": 787.1
+        "hoursAway": 781.3
       },
       {
         "id": "nfp-2027-02",
@@ -85,7 +85,7 @@
         "title": "US Non-Farm Payrolls (NFP)",
         "imp": 3,
         "category": "Macro",
-        "hoursAway": 997.6
+        "hoursAway": 991.8
       }
     ]
   },
@@ -97,49 +97,49 @@
     "overheatMult": 1.0,
     "nearestFlip": {
       "len": 200,
-      "ma": 68493.0,
+      "ma": 68488.0,
       "state": "BEAR",
       "daysIn": 44,
-      "distPct": -27.14,
-      "flipPx": 72199.0,
-      "flipDistPct": 44.68
+      "distPct": -28.49,
+      "flipPx": 72189.0,
+      "flipDistPct": 47.4
     },
     "maCards": [
       {
         "len": 100,
-        "ma": 69191.0,
+        "ma": 69182.0,
         "state": "BEAR",
         "daysIn": 48,
-        "distPct": -27.88,
-        "flipPx": 72935.0,
-        "flipDistPct": 46.16
+        "distPct": -29.21,
+        "flipPx": 72920.0,
+        "flipDistPct": 48.9
       },
       {
         "len": 120,
-        "ma": 70695.0,
+        "ma": 70687.0,
         "state": "BEAR",
         "daysIn": 47,
-        "distPct": -29.41,
-        "flipPx": 74520.0,
-        "flipDistPct": 49.33
+        "distPct": -30.72,
+        "flipPx": 74506.0,
+        "flipDistPct": 52.14
       },
       {
         "len": 150,
-        "ma": 70198.0,
+        "ma": 70192.0,
         "state": "BEAR",
         "daysIn": 44,
-        "distPct": -28.91,
-        "flipPx": 73996.0,
-        "flipDistPct": 48.28
+        "distPct": -30.23,
+        "flipPx": 73984.0,
+        "flipDistPct": 51.07
       },
       {
         "len": 200,
-        "ma": 68493.0,
+        "ma": 68488.0,
         "state": "BEAR",
         "daysIn": 44,
-        "distPct": -27.14,
-        "flipPx": 72199.0,
-        "flipDistPct": 44.68
+        "distPct": -28.49,
+        "flipPx": 72189.0,
+        "flipDistPct": 47.4
       }
     ],
     "bidLadder": [
@@ -171,10 +171,10 @@
     "rightReversalPx": 51100,
     "volumeState": "Volume Dry-Up Above Climax Low",
     "volumeCls": "bull",
-    "volumeDesc": "After the 2026-12-04 panic low ($40,787), volume shrank to 0.26x avg \u2014 sellers exhausted.",
+    "volumeDesc": "After the 2026-12-04 panic low ($40,787), volume shrank to 0.48x avg \u2014 sellers exhausted.",
     "ironFloorPx": 41900,
     "bottomZoneLo": 36904,
-    "bottomZoneHi": 45886,
+    "bottomZoneHi": 45884,
     "extremeFloor": 30896,
     "bottomAnchors": [
       {
@@ -184,7 +184,7 @@
       },
       {
         "name": "2. 200-Week MA Historical Floor",
-        "lo": 41279,
+        "lo": 41278,
         "hi": 49534
       },
       {
@@ -194,8 +194,8 @@
       },
       {
         "name": "4. 200-Day Mayer Extreme",
-        "lo": 33333,
-        "hi": 42237
+        "lo": 33331,
+        "hi": 42234
       }
     ],
     "inBottomZone": true
@@ -205,64 +205,64 @@
     "rg4h": {
       "type": "up",
       "label": "Trending Up",
-      "adx": 40.4,
-      "close": 49902.0,
-      "atr": 1017.65,
-      "atrPct": 0.0204,
-      "rsi": 63.8,
-      "ema20": 48407.29,
-      "ema50": 47381.09
+      "adx": 40.7,
+      "close": 48973.4,
+      "atr": 995.45,
+      "atrPct": 0.0203,
+      "rsi": 56.2,
+      "ema20": 48510.79,
+      "ema50": 47504.02
     },
     "setups4h": [
-      {
-        "id": "S2",
-        "side": "short",
-        "name": "4H Structural Resistance Fade",
-        "zoneLo": 50432.0,
-        "zoneHi": 50940.0,
-        "entry": 50686.0,
-        "stop": 51958.0,
-        "tp1": 47554.0,
-        "stopPct": 2.51,
-        "tpPct": 6.18,
-        "netRR": 1.99,
-        "distPct": 1.57,
-        "execStatus": "Limit Order Zone",
-        "align": "With-Trend",
-        "safeLev": 3,
-        "triggerRule": "Enter on 4H rejection inside $50,432\u2013$50,940"
-      },
       {
         "id": "L1",
         "side": "long",
         "name": "4H Structural Support Dip",
-        "zoneLo": 48426.0,
-        "zoneHi": 48935.0,
-        "entry": 48681.0,
-        "stop": 47409.0,
-        "tp1": 51428.0,
-        "stopPct": 2.61,
-        "tpPct": 5.64,
-        "netRR": 1.74,
-        "distPct": -2.45,
+        "zoneLo": 45928.0,
+        "zoneHi": 46425.0,
+        "entry": 46177.0,
+        "stop": 44932.0,
+        "tp1": 50467.0,
+        "stopPct": 2.69,
+        "tpPct": 9.29,
+        "netRR": 2.87,
+        "distPct": -5.71,
         "execStatus": "Limit Order Zone",
         "align": "Counter-Trend (Half Size)",
         "safeLev": 1,
-        "triggerRule": "Enter on 4H stabilization inside $48,426\u2013$48,935"
+        "triggerRule": "Enter on 4H stabilization inside $45,928\u2013$46,425"
+      },
+      {
+        "id": "S2",
+        "side": "short",
+        "name": "4H Structural Resistance Fade",
+        "zoneLo": 49329.0,
+        "zoneHi": 49827.0,
+        "entry": 49578.0,
+        "stop": 50822.0,
+        "tp1": 47480.0,
+        "stopPct": 2.51,
+        "tpPct": 4.23,
+        "netRR": 1.32,
+        "distPct": 1.23,
+        "execStatus": "Near Live Price",
+        "align": "With-Trend",
+        "safeLev": 3,
+        "triggerRule": "Enter on 4H rejection inside $49,329\u2013$49,827"
       },
       {
         "id": "S3",
         "side": "short",
         "name": "7-Day Range Breakdown",
-        "zoneLo": 44067.0,
-        "zoneHi": 44321.0,
-        "entry": 44194.0,
-        "stop": 45593.0,
-        "tp1": 42184.0,
-        "stopPct": 3.17,
-        "tpPct": 4.55,
+        "zoneLo": 44075.0,
+        "zoneHi": 44323.0,
+        "entry": 44199.0,
+        "stop": 45568.0,
+        "tp1": 42233.0,
+        "stopPct": 3.1,
+        "tpPct": 4.45,
         "netRR": 1.16,
-        "distPct": -11.44,
+        "distPct": -9.75,
         "execStatus": "Limit Order Zone",
         "align": "With-Trend",
         "safeLev": 3,
@@ -272,15 +272,15 @@
         "id": "L4",
         "side": "long",
         "name": "7-Day Range Breakout",
-        "zoneLo": 50788.0,
-        "zoneHi": 51042.0,
-        "entry": 50915.0,
-        "stop": 49516.0,
-        "tp1": 52925.0,
-        "stopPct": 2.75,
-        "tpPct": 3.95,
-        "netRR": 1.13,
-        "distPct": 2.03,
+        "zoneLo": 50786.0,
+        "zoneHi": 51034.0,
+        "entry": 50910.0,
+        "stop": 49541.0,
+        "tp1": 52876.0,
+        "stopPct": 2.69,
+        "tpPct": 3.86,
+        "netRR": 1.12,
+        "distPct": 3.95,
         "execStatus": "Limit Order Zone",
         "align": "Counter-Trend (Half Size)",
         "safeLev": 1,
@@ -291,14 +291,14 @@
       "n": 1,
       "days": 24,
       "winRate": 1.0,
-      "grossRet": 0.3004,
-      "netRet": 0.2964,
+      "grossRet": 0.3074,
+      "netRet": 0.3034,
       "feeDrag": 0.004,
       "pf": 9.9
     },
     "satellite": {
       "gun1Status": "WAIT",
-      "gun1TriggerPx": 68493,
+      "gun1TriggerPx": 68488,
       "gun2Status": "WAIT",
       "gun2TriggerPx": 77011,
       "longStopRule": "-7% hard stop | Move to BE at +14% | Exit on MA50 close",
@@ -308,45 +308,45 @@
       "optionStatus": "STANDBY",
       "optionExpiry": "2027-06-25",
       "optionDte": 181,
-      "optionStrike": 62000,
-      "optionIvPct": 118.9,
-      "optionTheoUsd": 12986,
+      "optionStrike": 61000,
+      "optionIvPct": 118.7,
+      "optionTheoUsd": 12678,
       "projectedPath": [
         {
           "days": 0,
           "hi50": 77011,
-          "ma200": 68493,
+          "ma200": 68488,
           "breakoutPx": 77011
         },
         {
           "days": 7,
           "hi50": 69133,
-          "ma200": 67987,
+          "ma200": 67950,
           "breakoutPx": 69133
         },
         {
           "days": 15,
           "hi50": 64600,
-          "ma200": 67447,
-          "breakoutPx": 67447
+          "ma200": 67372,
+          "breakoutPx": 67372
         },
         {
           "days": 30,
           "hi50": 51100,
-          "ma200": 66588,
-          "breakoutPx": 66588
+          "ma200": 66444,
+          "breakoutPx": 66444
         }
       ]
     }
   },
   "valuation": {
-    "plFair": 135939.0,
-    "plFair1y": 182442.0,
-    "plRatio": 0.367,
-    "plPct": 0.9,
+    "plFair": 135966.0,
+    "plFair1y": 182477.0,
+    "plRatio": 0.36,
+    "plPct": 0.5,
     "quintile": "Q1",
-    "q1UpperPx": 80544.0,
-    "q5LowerPx": 237083.0,
+    "q1UpperPx": 80560.0,
+    "q5LowerPx": 237130.0,
     "oosRankIc": -0.611,
     "quintileStats": [
       {
@@ -387,8 +387,8 @@
       {
         "name": "Buy & Hold BTC (Baseline)",
         "track": "Benchmark",
-        "endMult": 50.06,
-        "cagrPct": 48.0,
+        "endMult": 49.133,
+        "cagrPct": 47.7,
         "mddPct": -83.8,
         "sharpe": 0.92,
         "liqs": 0,
@@ -397,8 +397,8 @@
       {
         "name": "Hands-Off Spot (Ens4 \u00b11\u03c3 + Power-Law)",
         "track": "Hands-Off",
-        "endMult": 185.065,
-        "cagrPct": 68.7,
+        "endMult": 184.202,
+        "cagrPct": 68.6,
         "mddPct": -54.5,
         "sharpe": 1.34,
         "liqs": 0,
@@ -419,8 +419,8 @@
       {
         "name": "Hands-Off Bull-Bear Dual (8x L / 4x S)",
         "track": "Hands-Off",
-        "endMult": 675.29,
-        "cagrPct": 92.1,
+        "endMult": 682.0,
+        "cagrPct": 92.3,
         "mddPct": -56.5,
         "sharpe": null,
         "liqs": 1,
@@ -445,8 +445,8 @@
       "n": 1,
       "days": 24,
       "winRate": 1.0,
-      "grossRet": 0.3004,
-      "netRet": 0.2964,
+      "grossRet": 0.3074,
+      "netRet": 0.3034,
       "feeDrag": 0.004,
       "pf": 9.9
     },
@@ -787,7 +787,7 @@
         80.772,
         63.271,
         46.844,
-        50.06
+        49.133
       ],
       "spot": [
         1.0,
@@ -956,7 +956,7 @@
         223.881,
         194.439,
         181.748,
-        185.065
+        184.202
       ]
     }
   },
@@ -975,7 +975,7 @@
     },
     {
       "question": "Another S&P 500 Company buys Bitcoin by December 31, 2026?",
-      "yesPct": 41.4,
+      "yesPct": 41.9,
       "volumeUsd": 138148,
       "slug": "another-sp-500-company-buys-bitcoin-by-november-30"
     },
@@ -987,6 +987,17 @@
     }
   ],
   "publicLedger": [
+    {
+      "date": "2026-12-26",
+      "price": 48973.4,
+      "stage": "STAGE 2 Macro Value / Iron Floor Zone",
+      "spotTargetPct": 25,
+      "riskGate": "CAUTION",
+      "maxLev": 3,
+      "top4h": "LONG @ $46,177 (R:R 2.87)",
+      "ret7d": null,
+      "ret30d": null
+    },
     {
       "date": "2026-12-25",
       "price": 49902.0,
@@ -1068,21 +1079,21 @@
   "challenge": {
     "engineVersion": "AGGRESSIVE_SPRINT_V2",
     "startDate": "2026-12-20",
-    "dayNumber": 6,
+    "dayNumber": 7,
     "phaseNum": 1,
     "phaseLabel": "PHASE 1 \u00b7 HIGH-CONVEXITY SPRINT",
     "startCapitalUsd": 1000.0,
     "targetCapitalUsd": 1000000.0,
-    "equityUsd": 1084.12,
-    "totalRetPct": 8.41,
+    "equityUsd": 1060.18,
+    "totalRetPct": 6.02,
     "effectiveExposureX": 1.19,
-    "spotValueUsd": 643.26,
+    "spotValueUsd": 631.29,
     "spotBtc": 0.01289,
     "avgSpotEntry": 46546.2,
-    "spotAllocPct": 59.3,
+    "spotAllocPct": 59.5,
     "cashUsd": 197.6,
-    "cashAllocPct": 18.2,
-    "perpAllocPct": 22.4,
+    "cashAllocPct": 18.6,
+    "perpAllocPct": 21.8,
     "openPerp": {
       "side": "long",
       "name": "Q1 Extreme-Fear Swing (3x)",
@@ -1097,16 +1108,16 @@
       "entryFeeUsd": 1.2,
       "openedDate": "2026-12-20",
       "beMoved": true,
-      "unrealPnlUsd": 43.26,
-      "unrealPnlPct": 21.63,
-      "markPrice": 49902.0
+      "unrealPnlUsd": 31.29,
+      "unrealPnlPct": 15.64,
+      "markPrice": 48973.4
     },
-    "perpUnrealPnlUsd": 43.26,
-    "perpUnrealPnlPct": 21.63,
+    "perpUnrealPnlUsd": 31.29,
+    "perpUnrealPnlPct": 15.64,
     "peakEquityUsd": 1087.21,
     "maxDrawdownPct": -6.58,
     "totalFeesPaidUsd": 2.4,
-    "logProgressPct": 1.17,
+    "logProgressPct": 0.85,
     "milestones": [
       1000,
       2500,
@@ -1117,7 +1128,7 @@
     ],
     "nextMilestoneUsd": 2500,
     "nextTriggerText": "SL $46,732 \u00b7 TP $51,201 \u00b7 Liq $32,582",
-    "updatedAtUtc": "2026-12-25T23:52:10Z",
+    "updatedAtUtc": "2026-12-26T05:39:19Z",
     "trades": [
       {
         "date": "2026-12-20",
@@ -1197,6 +1208,15 @@
         "equityUsd": 1084.12,
         "retPct": 8.41,
         "spotAllocPct": 59.3,
+        "exposureX": 1.19
+      },
+      {
+        "date": "2026-12-26",
+        "day": 7,
+        "btcPrice": 48973.4,
+        "equityUsd": 1060.18,
+        "retPct": 6.02,
+        "spotAllocPct": 59.5,
         "exposureX": 1.19
       }
     ],
