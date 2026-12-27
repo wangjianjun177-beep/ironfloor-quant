@@ -30,7 +30,7 @@
     "beMoved": true
   },
   "totalFeesPaidUsd": 2.4,
-  "peakEquityUsd": 1087.21,
+  "peakEquityUsd": 1091.58,
   "maxDrawdownPct": -6.58,
   "trades": [
     {
@@ -125,9 +125,9 @@
     {
       "date": "2026-12-27",
       "day": 8,
-      "btcPrice": 49834.6,
-      "equityUsd": 1082.38,
-      "retPct": 8.24,
+      "btcPrice": 50191.8,
+      "equityUsd": 1091.58,
+      "retPct": 9.16,
       "spotAllocPct": 59.3,
       "exposureX": 1.19
     }
