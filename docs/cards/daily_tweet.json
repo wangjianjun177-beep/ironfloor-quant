@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-28",
-  "dayNumber": 9,
+  "date": "2026-12-29",
+  "dayNumber": 10,
   "angle": "THERMOMETER_EXTREME",
-  "angleReason": "BTC Thermometer in extreme zone (DEEP DISCOUNT, <1/100) and F&G 13 (Extreme Fear).",
-  "tweet1": "BTC Thermometer: DEEP DISCOUNT (<1/100)\nBTC $48,754 (-61% from ATH) | F&G: 13 (Extreme Fear)\n\nHist. 1Y odds here: 100% Up (median +126%)\nFloor $41.9K | Rev $51.1K | Bull $71.9K\n$1K->$1M Day 9: $1,054.52 (+5.5%)\n\nFree thermometer in bio. (NFA) #BTC",
+  "angleReason": "BTC Thermometer in extreme zone (DEEP DISCOUNT, <1/100) and F&G 12 (Extreme Fear).",
+  "tweet1": "BTC Thermometer: DEEP DISCOUNT (<1/100)\nBTC $48,848 (-61% from ATH) | F&G: 12 (Extreme Fear)\n\nHist. 1Y odds here: 100% Up (median +126%)\nFloor $41.9K | Rev $51.1K | Bull $71.9K\n$1K->$1M Day 10: $1,056.94 (+5.7%)\n\nFree thermometer in bio. (NFA) #BTC",
   "tweet2_reply": "Check the free 5-second BTC Cycle Thermometer & Pro Quant mode:\nhttps://ironfloor-quant.pages.dev\nVerified $1K->$1M ledger: https://github.com/wangjianjun177-beep/ironfloor-quant/commits/main/data/challenge_ledger.json\nHistorical data only. Not financial advice.",
   "imagePath": "docs/cards/daily_card.png",
-  "charCount": 247
+  "charCount": 248
 }
