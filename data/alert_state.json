@@ -1,7 +1,7 @@
 {
   "ens4BullCount": 0,
-  "riskGate": "CAUTION",
+  "riskGate": "NORMAL",
   "quintile": "Q1",
-  "lastCheckedUtc": "2026-12-29T02:54:07Z",
+  "lastCheckedUtc": "2026-12-29T12:19:07Z",
   "lastWeeklyDate": "2026-12-27"
 }
