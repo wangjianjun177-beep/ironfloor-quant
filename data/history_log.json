@@ -1,5 +1,16 @@
 [
   {
+    "date": "2026-12-31",
+    "price": 51405.1,
+    "stage": "STAGE 1 Bear Downtrend",
+    "spotTargetPct": 25,
+    "riskGate": "NORMAL",
+    "maxLev": 12,
+    "top4h": "LONG @ $50,355 (R:R 1.67)",
+    "ret7d": null,
+    "ret30d": null
+  },
+  {
     "date": "2026-12-30",
     "price": 48847.2,
     "stage": "STAGE 2 Macro Value / Iron Floor Zone",

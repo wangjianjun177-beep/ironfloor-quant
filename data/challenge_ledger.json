@@ -11,28 +11,38 @@
     250000,
     1000000
   ],
-  "cashUsd": 197.6,
-  "spotBtc": 0.01289042,
+  "cashUsd": 840.39,
+  "spotBtc": 0.00545442,
   "avgSpotEntry": 46546.2,
-  "openPerp": {
-    "side": "long",
-    "name": "Q1 Extreme-Fear Swing (3x)",
-    "entryPrice": 46546.2,
-    "stop": 46732.0,
-    "tp1": 51201.0,
-    "liqPrice": 32582.0,
-    "leverage": 3.0,
-    "marginUsd": 200.0,
-    "notionalUsd": 600.0,
-    "btcQty": 0.01289,
-    "entryFeeUsd": 1.2,
-    "openedDate": "2026-12-20",
-    "beMoved": true
-  },
-  "totalFeesPaidUsd": 2.4,
-  "peakEquityUsd": 1093.34,
+  "openPerp": null,
+  "totalFeesPaidUsd": 4.4897,
+  "peakEquityUsd": 1120.78,
   "maxDrawdownPct": -6.58,
   "trades": [
+    {
+      "date": "2026-12-31",
+      "timeUtc": "2026-12-31T06:00:34Z",
+      "action": "SPOT SELL",
+      "side": "spot",
+      "price": 51405.1,
+      "sizeUsd": 382.25,
+      "btcQty": 0.007436,
+      "feeUsd": 0.76,
+      "pnlUsd": 35.37,
+      "note": "Rebalanced Spot 59% \u2192 25%"
+    },
+    {
+      "date": "2026-12-31",
+      "timeUtc": "2026-12-31T06:00:34Z",
+      "action": "CLOSE LONG (TP1)",
+      "side": "long",
+      "price": 51405.1,
+      "sizeUsd": 662.61,
+      "btcQty": 0.01289,
+      "feeUsd": 1.33,
+      "pnlUsd": 60.11,
+      "note": "Q1 Extreme-Fear Swing (3x) closed @ TP1 (entry $46,546)"
+    },
     {
       "date": "2026-12-20",
       "timeUtc": "2026-12-20T09:05:06Z",
@@ -157,6 +167,15 @@
       "retPct": 5.69,
       "spotAllocPct": 59.6,
       "exposureX": 1.19
+    },
+    {
+      "date": "2026-12-31",
+      "day": 12,
+      "btcPrice": 51405.1,
+      "equityUsd": 1120.78,
+      "retPct": 12.08,
+      "spotAllocPct": 25.0,
+      "exposureX": 0.25
     }
   ]
 }

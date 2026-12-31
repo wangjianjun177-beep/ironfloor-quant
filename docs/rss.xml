@@ -4,13 +4,13 @@
   <title>IronFloor Quant — Daily BTC Systematic Playbook</title>
   <link>https://ironfloor-quant.pages.dev/</link>
   <description>Rule-based BTC Spot &amp; Perp playbooks, exact trigger levels, and net-of-fee ledgers. Zero hype. NFA.</description>
-  <lastBuildDate>Wed, 30 Dec 2026 21:58:45 +0000</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 06:00:34 +0000</lastBuildDate>
   <item>
-    <title>BTC $48,847 | STAGE 2 | Spot 25% | Risk: NORMAL (Max 12x)</title>
+    <title>BTC $51,405 | STAGE 1 | Spot 25% | Risk: NORMAL (Max 12x)</title>
     <link>https://ironfloor-quant.pages.dev/</link>
-    <guid isPermaLink="false">ironfloor-2026-12-30</guid>
-    <pubDate>Wed, 30 Dec 2026 21:58:45 +0000</pubDate>
-    <description>Spot Target: 25% (Iron Floor $42,550, Next Flip $71,101). Top 4H Setup: SHORT @ $49,300 (R:R 1.22). OOS Power-Law: Q1 (0.4%). For informational and statistical research purposes only. Not financial advice.</description>
+    <guid isPermaLink="false">ironfloor-2026-12-31</guid>
+    <pubDate>Thu, 31 Dec 2026 06:00:34 +0000</pubDate>
+    <description>Spot Target: 25% (Iron Floor $42,550, Next Flip $71,194). Top 4H Setup: LONG @ $50,355 (R:R 1.67). OOS Power-Law: Q1 (1.4%). For informational and statistical research purposes only. Not financial advice.</description>
   </item>
 </channel>
 </rss>
