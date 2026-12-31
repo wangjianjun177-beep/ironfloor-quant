@@ -11,14 +11,52 @@
     250000,
     1000000
   ],
-  "cashUsd": 840.39,
-  "spotBtc": 0.00545442,
-  "avgSpotEntry": 46546.2,
-  "openPerp": null,
-  "totalFeesPaidUsd": 4.4897,
+  "cashUsd": 219.8977,
+  "spotBtc": 0.01346944,
+  "avgSpotEntry": 48274.29,
+  "openPerp": {
+    "side": "long",
+    "name": "Q1 Extreme-Fear Swing (3x)",
+    "entryPrice": 49450.3,
+    "stop": 40848.0,
+    "tp1": 54395.0,
+    "liqPrice": 34615.0,
+    "leverage": 3.0,
+    "marginUsd": 222.02,
+    "notionalUsd": 666.07,
+    "btcQty": 0.013469,
+    "entryFeeUsd": 1.3321,
+    "openedDate": "2026-12-31",
+    "beMoved": false
+  },
+  "totalFeesPaidUsd": 6.6145,
   "peakEquityUsd": 1120.78,
   "maxDrawdownPct": -6.58,
   "trades": [
+    {
+      "date": "2026-12-31",
+      "timeUtc": "2026-12-31T16:17:29Z",
+      "action": "PERP LONG (3x)",
+      "side": "long",
+      "price": 49450.3,
+      "sizeUsd": 666.07,
+      "btcQty": 0.013469,
+      "feeUsd": 1.33,
+      "pnlUsd": null,
+      "note": "Q1 Extreme-Fear Swing (3x) | SL $40,848 \u00b7 TP $54,395"
+    },
+    {
+      "date": "2026-12-31",
+      "timeUtc": "2026-12-31T16:17:29Z",
+      "action": "SPOT BUY",
+      "side": "spot",
+      "price": 49450.3,
+      "sizeUsd": 396.34,
+      "btcQty": 0.008015,
+      "feeUsd": 0.79,
+      "pnlUsd": null,
+      "note": "Rebalanced Spot 24% \u2192 60%"
+    },
     {
       "date": "2026-12-31",
       "timeUtc": "2026-12-31T06:00:34Z",
@@ -171,11 +209,11 @@
     {
       "date": "2026-12-31",
       "day": 12,
-      "btcPrice": 51405.1,
-      "equityUsd": 1120.78,
-      "retPct": 12.08,
-      "spotAllocPct": 25.0,
-      "exposureX": 0.25
+      "btcPrice": 49450.3,
+      "equityUsd": 1107.99,
+      "retPct": 10.8,
+      "spotAllocPct": 60.1,
+      "exposureX": 1.2
     }
   ]
 }

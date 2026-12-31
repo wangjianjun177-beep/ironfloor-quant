@@ -1,10 +1,10 @@
-[ANGLE: CHALLENGE_TRADE] New public challenge trade on Day 12: SPOT SELL @ $51,405.
---- TWEET 1 (230 chars, NO LINK for max X reach) ---
-BTC Thermometer: DEEP DISCOUNT (1/100)
-Day 12 ($1K -> $1M) NEW TRADE: SPOT SELL @ $51,405
+[ANGLE: CHALLENGE_TRADE] New public challenge trade on Day 12: PERP LONG (3x) @ $49,450.
+--- TWEET 1 (236 chars, NO LINK for max X reach) ---
+BTC Thermometer: DEEP DISCOUNT (<1/100)
+Day 12 ($1K -> $1M) NEW TRADE: PERP LONG (3x) @ $49,450
 
-Equity: $1,120.78 (+12.08%)
-3 Key Prices: Floor $42.5K | Rev $51.7K | Bull $71.2K
+Equity: $1,107.99 (+10.80%)
+3 Key Prices: Floor $42.5K | Rev $51.7K | Bull $70.8K
 
 Free chart & verified ledger in bio. (NFA) #Bitcoin #BTC
 
