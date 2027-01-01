@@ -214,6 +214,15 @@
       "retPct": 10.34,
       "spotAllocPct": 60.2,
       "exposureX": 1.2
+    },
+    {
+      "date": "2027-01-01",
+      "day": 13,
+      "btcPrice": 49174.7,
+      "equityUsd": 1100.57,
+      "retPct": 10.06,
+      "spotAllocPct": 60.2,
+      "exposureX": 1.2
     }
   ]
 }
