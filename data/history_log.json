@@ -1,12 +1,12 @@
 [
   {
     "date": "2027-01-01",
-    "price": 49405.6,
+    "price": 48923.7,
     "stage": "STAGE 2 Macro Value / Iron Floor Zone",
     "spotTargetPct": 25,
     "riskGate": "NORMAL",
     "maxLev": 12,
-    "top4h": "LONG @ $48,812 (R:R 1.34)",
+    "top4h": "SHORT @ $49,300 (R:R 1.15)",
     "ret7d": null,
     "ret30d": null
   },
@@ -84,7 +84,7 @@
     "riskGate": "CAUTION",
     "maxLev": 3,
     "top4h": "SHORT @ $50,686 (R:R 1.99)",
-    "ret7d": null,
+    "ret7d": -1.91,
     "ret30d": null
   },
   {

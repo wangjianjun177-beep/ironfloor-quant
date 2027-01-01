@@ -218,10 +218,10 @@
     {
       "date": "2027-01-01",
       "day": 13,
-      "btcPrice": 49405.6,
-      "equityUsd": 1106.79,
-      "retPct": 10.68,
-      "spotAllocPct": 60.1,
+      "btcPrice": 48923.7,
+      "equityUsd": 1093.79,
+      "retPct": 9.38,
+      "spotAllocPct": 60.2,
       "exposureX": 1.2
     }
   ]
